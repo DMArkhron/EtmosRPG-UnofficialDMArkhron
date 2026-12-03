@@ -1,3 +1,12 @@
+const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
+  .then(response => response.ok ? response.json() : {})
+  .catch(error => { console.error('ETMOS | Glossário indisponível', error); return {}; });
+class EtmosItem extends Item {
+  prepareDerivedData() {
+    super.prepareDerivedData();
+    if(this.type === 'particula' && !String(this.system.descricao || '').trim()) this.system.descricao = ETMOS_GLOSSARY[String(this.system.codigo || '').toLowerCase()] || '';
+  }
+}
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 function maxComplexity(mente) { return mente >= 6 ? "Milagre" : mente >= 4 ? "Complexa" : mente >= 2 ? "Difícil" : "Regular"; }
@@ -41,11 +50,15 @@ class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.she
     context.particleCategory=ETMOS_PARTICLE_LABELS[system.categoria] || system.categoria || '';
     for(const category of Object.keys(ETMOS_PARTICLE_LABELS))context[`cat_${category}`]=system.categoria===category;
     context.description=String(system.descricao || '').trim();
+    for(const value of ['História','Geografia','Herbologia','Computação']) context['knowledge'+value] = system.especializacao === value;
+    context.knowledge = item.type === 'habilidade' && /^Conhecimento em/.test(item.name);
     return context;
   }
   static async submit(event,form,formData){
     if(!this.isEditable)return;
-    await this.document.update(foundry.utils.expandObject(formData.object));
+    const update = foundry.utils.expandObject(formData.object);
+    if(this.document.type === 'habilidade' && /^Conhecimento em/.test(this.document.name) && update.system?.especializacao) update.name = `Conhecimento em ${update.system.especializacao}`;
+    await this.document.update(update);
   }
   async _preClose(options){
     if(this.isEditable && this.element?.isConnected)await this.submit();
@@ -54,7 +67,7 @@ class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.she
 }
 
 class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
-  static DEFAULT_OPTIONS = { tag: 'form', classes: ['etmos-sheet'], position: { width: 760, height: 760 }, window: { resizable: true }, form: { handler: EtmosSheet.submit, submitOnChange: true }, dragDrop: [{ dragSelector: null, dropSelector: '.etmos' }], actions: { roll: EtmosSheet.roll, remove: EtmosSheet.remove, viewImage: EtmosSheet.viewImage, cast: EtmosSheet.cast, switchEtmosTab: EtmosSheet.switchEtmosTab, switchEtmosSubtab: EtmosSheet.switchEtmosSubtab, shareOrigin: EtmosSheet.shareOrigin, shareSkill: EtmosSheet.shareSkill, saveOrigin: EtmosSheet.saveOrigin, levelUp: EtmosSheet.levelUp, toggleMilestone: EtmosSheet.toggleMilestone, claimBonus: EtmosSheet.claimBonus } };
+  static DEFAULT_OPTIONS = { tag: 'form', classes: ['etmos-sheet'], position: { width: 760, height: 760 }, window: { resizable: true }, form: { handler: EtmosSheet.submit, submitOnChange: true }, dragDrop: [{ dragSelector: null, dropSelector: '.etmos' }], actions: { editItem: EtmosSheet.editItem, roll: EtmosSheet.roll, remove: EtmosSheet.remove, viewImage: EtmosSheet.viewImage, cast: EtmosSheet.cast, switchEtmosTab: EtmosSheet.switchEtmosTab, switchEtmosSubtab: EtmosSheet.switchEtmosSubtab, shareOrigin: EtmosSheet.shareOrigin, shareSkill: EtmosSheet.shareSkill, saveOrigin: EtmosSheet.saveOrigin, levelUp: EtmosSheet.levelUp, toggleMilestone: EtmosSheet.toggleMilestone, claimBonus: EtmosSheet.claimBonus } };
   static PARTS = { body: { template: 'systems/etmos/templates/actor.hbs' } };
   activeTab = 'ficha';
   activeSubtab = 'origem';
@@ -161,6 +174,7 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       control.setAttribute('aria-selected', String(active));
     }
   }
+  static editItem(event, button) { this.document.items.get(button.dataset.id)?.sheet.render(true); }
   static switchEtmosSubtab(event, button) {
     const tab = button.dataset.subtab;
     if (!["origem", "pratica", "teorica"].includes(tab)) return;
@@ -264,7 +278,7 @@ class EtmosRollDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       const id = root.querySelector('[name="skill"]')?.value || '';
       const skill = id ? this.actor.items.get(id) : null;
       const modifier = Number(root.querySelector('[name="modifier"]')?.value || 0);
-      const matching = skill && STACKABLE_SKILLS.has(skill.name) ? this.actor.items.filter(item => item.type === 'habilidade' && item.name === skill.name) : (skill ? [skill] : []);
+      const matching = skill && (STACKABLE_SKILLS.has(skill.name) || /^Conhecimento em/.test(skill.name)) ? this.actor.items.filter(item => item.type === 'habilidade' && item.name === skill.name) : (skill ? [skill] : []);
       const attributeBonus = Number(this.actor.system.atributos[this.attribute] || 0);
       const bonus = attributeBonus + matching.reduce((sum, item) => sum + Number(item.system.bonus || 0), 0);
       const label = root.querySelector('[data-roll-choice]');
@@ -284,7 +298,7 @@ class EtmosRollDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     const skill = skillId ? this.actor.items.get(skillId) : null;
     if (skillId && skill?.type !== 'habilidade') { ui.notifications.warn('A habilidade escolhida não está na ficha.'); return; }
     // ETMOS: teste de Atributo usa o atributo; teste de Habilidade usa o bônus da habilidade.
-    const matching = skill && STACKABLE_SKILLS.has(skill.name) ? this.actor.items.filter(item => item.type === 'habilidade' && item.name === skill.name) : (skill ? [skill] : []);
+    const matching = skill && (STACKABLE_SKILLS.has(skill.name) || /^Conhecimento em/.test(skill.name)) ? this.actor.items.filter(item => item.type === 'habilidade' && item.name === skill.name) : (skill ? [skill] : []);
     const attributeBonus = Number(this.actor.system.atributos[this.attribute] || 0);
     const skillBonus = matching.reduce((sum, item) => sum + Number(item.system.bonus || 0), 0);
     const bonus = attributeBonus + skillBonus;
@@ -632,6 +646,7 @@ Hooks.on('renderActorDirectory',addEtmosGeneratorButton);
 Hooks.on('renderApplicationV2',addEtmosGeneratorButton);
 
 Hooks.once('init', () => {
+  CONFIG.Item.documentClass = EtmosItem;
   CONFIG.Actor.documentClass = EtmosActor;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor, 'etmos', EtmosSheet, {types:['personagem','criatura'], makeDefault:true, label:'Ficha ETMOS'});
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Item, 'etmos', EtmosItemSheet, {types:['particula','habilidade','origem','equipamento'], makeDefault:true, label:'Item ETMOS'});
@@ -662,3 +677,7 @@ Hooks.once('ready', async () => {
 });
 
 export { EtmosConjuration, EtmosRollDialog };
+
+Hooks.on('createItem', (item, options, userId) => {
+  if(userId === game.user.id && item.parent?.documentName === 'Actor' && item.type === 'habilidade' && /…|\.\.\./.test(item.name)) item.sheet.render(true);
+});
