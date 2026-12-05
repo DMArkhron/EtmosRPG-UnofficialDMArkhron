@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+
+const root = fileURLToPath(new URL('../EtmosRPG-UnofficialDMArkhron/', import.meta.url));
+class MockApplication {
+  async _prepareContext() {return {};}
+  _onRender() {}
+}
+const registered = [];
+const hooks = new Map();
+globalThis.Hooks = {once:(event, fn)=>hooks.set(event,fn),on:()=>{}};
+globalThis.Actor = class {};
+globalThis.Item = class {};
+globalThis.CONFIG = {Actor:{},Item:{}};
+globalThis.foundry = {applications:{api:{ApplicationV2:MockApplication,HandlebarsApplicationMixin:Base=>Base},sheets:{ActorSheetV2:MockApplication,ItemSheetV2:MockApplication},apps:{DocumentSheetConfig:{registerSheet:(...args)=>registered.push(args)}}},documents:{Actor:globalThis.Actor,Item:globalThis.Item},utils:{deepClone:structuredClone}};
+globalThis.fetch = async () => ({ok:true,json:async()=>JSON.parse(await fs.readFile(path.join(root,'glossary.json'),'utf8'))});
+const {EtmosArcanaSheet} = await import('../EtmosRPG-UnofficialDMArkhron/module/etmos.mjs');
+hooks.get('init')();
+assert.equal(registered[0][3].makeDefault,true);
+assert.equal(registered[1][2],EtmosArcanaSheet);
+assert.equal(registered[1][3].makeDefault,false);
+assert.deepEqual(registered[0][3].types,registered[1][3].types);
+const classic=registered[0][2];
+for(const [key,handler] of Object.entries(classic.DEFAULT_OPTIONS.actions)) assert.equal(EtmosArcanaSheet.DEFAULT_OPTIONS.actions[key],handler);
+
+const base = JSON.parse(await fs.readFile(path.join(root,'template.json'),'utf8')).Actor.templates.base;
+const actor = {name:'Aurora Valen',img:'systems/etmos/assets/arcana-alma.svg',system:structuredClone(base),items:[],async update(changes){for(const [key,value] of Object.entries(changes)){let data=this;const segments=key.split('.');for(const segment of segments.slice(0,-1))data=data[segment];data[segments.at(-1)]=value;}}};
+actor.system.atributos={corpo:3,mente:4,alma:2};actor.system.nivel=3;actor.system.idade=21;actor.system.empenho=3;actor.system.estresse.value=4;actor.system.estresse.max=6;actor.system.ferimentos.value=2;actor.system.ferimentos.max=5;
+actor.system.marcos.fisico.marcos=3;actor.system.marcos.mental.marcos=5;actor.system.marcos.emocional.marcos=1;
+actor.items=[{id:'a',type:'particula',name:'Alterar',img:'systems/etmos/assets/funcao.svg',system:{codigo:'Al',categoria:'funcao'}},{id:'b',type:'particula',name:'Aprisionar',img:'systems/etmos/assets/funcao.svg',system:{codigo:'Ar',categoria:'funcao'}},{id:'c',type:'particula',name:'Clima',system:{codigo:'Ayu',categoria:'objeto'}},{id:'d',type:'particula',name:'Luz',system:{codigo:'Lum',categoria:'caracteristica'}},{id:'e',type:'particula',name:'Variação',system:{codigo:'Ada',categoria:'complemento'}},{id:'f',type:'habilidade',name:'Conhecimento em História',img:'systems/etmos/assets/habilidade.svg',system:{tipo:'Teórica',bonus:2,descricao:'Conhecimento sobre eventos históricos.'}},{id:'g',type:'habilidade',name:'Sobrevivência',img:'systems/etmos/assets/habilidade.svg',system:{tipo:'Prática',bonus:2,descricao:'Conhecimentos práticos em ambientes naturais.'}},{id:'h',type:'origem',name:'Espírito Forte',img:'systems/etmos/assets/origem.svg',system:{mundo:'Ambos',descricao:'O personagem possui uma resistência espiritual especial.',detalhe:''}}];
+const sheet = new EtmosArcanaSheet();sheet.document=actor;sheet.isEditable=true;
+let context=await sheet._prepareContext({});
+assert.equal(context.particleCount,5);assert.equal(context.totalMilestones,9);assert.equal(context.complexity,'Complexa');assert.equal(context.arcanaResources[0].maximum,8);assert.equal(context.arcanaResources[0].pips.filter(p=>p.marked).length,4);assert.equal(context.arcanaResources[1].maximum,5);assert.equal(context.milestones[1].angle,360);assert.equal(context.milestones[1].ready,true);
+const adjust=(resource,data)=>EtmosArcanaSheet.adjustResource.call(sheet,{}, {dataset:{resource,...data}});
+await adjust('estresse',{value:'5'});assert.equal(actor.system.estresse.value,5);
+await adjust('estresse',{value:'5'});assert.equal(actor.system.estresse.value,4);
+actor.system.estresse.max=8;actor.system.estresse.value=8;await Promise.all([adjust('estresse',{step:'1'}),adjust('estresse',{step:'1'})]);assert.equal(actor.system.estresse.value,10);assert.equal(actor.system.fadiga,2);
+await adjust('ferimentos',{step:'-1'});assert.equal(actor.system.ferimentos.value,1);
+await adjust('empenho',{step:'-1'});assert.equal(actor.system.empenho,2);assert.equal(actor.system.ferimentos.value,1);
+actor.system.empenho=0;await adjust('empenho',{step:'-1'});assert.equal(actor.system.empenho,0);
+await adjust('empenho',{step:'999'});assert.equal(actor.system.empenho,0);
+sheet.isEditable=false;await adjust('estresse',{step:'1'});assert.equal(actor.system.estresse.value,10);sheet.isEditable=true;
+actor.system.estresse.value=4;actor.system.ferimentos.value=2;actor.system.empenho=3;
+context=await sheet._prepareContext({});
+const manifest=JSON.parse(await fs.readFile(path.join(root,'system.json'),'utf8'));
+assert.equal(manifest.id,'etmos');assert.equal(manifest.version,'1.1.0');assert.ok(manifest.styles.includes('styles/arcana.css'));
+for(const file of [...manifest.styles,...manifest.esmodules])await fs.access(path.join(root,file));
+console.log('PASS — sheet registration, inherited actions, attribute/complexity context, resources, fatigue, progression and access checks');
+export {root, actor, sheet, context};

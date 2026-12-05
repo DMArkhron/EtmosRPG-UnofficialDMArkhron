@@ -245,6 +245,101 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 }
 
+/** Alternative presentation of the same actor data; all rolls and advancement use EtmosSheet. */
+class EtmosArcanaSheet extends EtmosSheet {
+  static DEFAULT_OPTIONS = {
+    ...EtmosSheet.DEFAULT_OPTIONS,
+    classes: ['etmos-arcana-window'], position: {width: 880, height: 850},
+    form: {handler: EtmosArcanaSheet.submit, submitOnChange: true},
+    actions: {...EtmosSheet.DEFAULT_OPTIONS.actions, arcanaResource: EtmosArcanaSheet.adjustResource}
+  };
+  static PARTS = {body: {template: 'systems/etmos/templates/actor-arcana.hbs'}};
+  particleFilter = '';
+  openResourceSettings = new Set();
+  resourceQueue = Promise.resolve();
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const s = context.system;
+    context.arcanaResources = ['estresse','ferimentos'].map(key => {
+      const resource = s[key];
+      const value = Math.max(0, Number(resource.value) || 0);
+      const maximum = Math.max(0, Number(resource.max) || 0);
+      return {...resource, key, value, maximum, label: key === 'estresse' ? 'Estresse' : 'Ferimentos',
+        excess: Math.max(0, value - maximum),
+        pips: Array.from({length: Math.min(20, Math.floor(maximum))}, (_, i) => ({number:i+1, marked:i<value})),
+        truncated: maximum>20, settingsOpen:this.openResourceSettings.has(key),
+        formula:key==='estresse'?'4 + Alma + bônus de Origem':'4 + ⌊Corpo ÷ 2⌋ + bônus de Origem'};
+    });
+    context.particleCount = context.groups.reduce((sum, group) => sum + group.items.length, 0);
+    context.totalMilestones = context.milestones.reduce((sum, group) => sum + group.count, 0);
+    context.particleFilter = this.particleFilter;
+    context.fatigueTone = context.fatigue.excess>=9?'critical':context.fatigue.excess>=5?'warning':'normal';
+    context.milestones = context.milestones.map(m => ({...m, angle:m.count*72}));
+    return context;
+  }
+
+  static async submit(event, form, formData) {
+    if (!this.isEditable) return;
+    return EtmosSheet.submit.call(this, event, form, formData);
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    const root = this.element.querySelector('.arcana');
+    if (!root) return;
+    const search = root.querySelector('[data-arcana-filter]');
+    const filter = () => {
+      const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('pt-BR').trim();
+      const query = normalize(search?.value);
+      let found = 0;
+      for (const group of root.querySelectorAll('[data-arcana-group]')) {
+        let matches = 0;
+        for (const item of group.querySelectorAll('[data-arcana-particle]')) {
+          item.hidden = Boolean(query) && !normalize(item.dataset.arcanaParticle).includes(query);
+          if (!item.hidden) matches++;
+        }
+        found += matches;
+        group.hidden = Boolean(query) && matches===0;
+      }
+      root.querySelector('[data-arcana-no-results]').hidden = !query || found>0;
+    };
+    search?.addEventListener('input', event => {event.stopPropagation(); this.particleFilter = search.value; filter();});
+    search?.addEventListener('change', event => event.stopPropagation());
+    filter();
+    for (const details of root.querySelectorAll('[data-arcana-settings]')) {
+      details.addEventListener('toggle', () => {
+        if (details.open) this.openResourceSettings.add(details.dataset.arcanaSettings);
+        else this.openResourceSettings.delete(details.dataset.arcanaSettings);
+      });
+    }
+    if (!this.isEditable) {
+      for (const input of root.querySelectorAll('input[name],select[name],textarea[name],.etmos-origin-choice input,[data-action="arcanaResource"],[data-action="remove"],[data-action="toggleMilestone"],[data-action="claimBonus"],[data-action="levelUp"],[data-action="saveOrigin"]')) input.disabled = true;
+    }
+  }
+
+  static adjustResource(event, button) {
+    if (!this.isEditable) return;
+    const key = button.dataset.resource;
+    if (!['estresse','ferimentos','empenho'].includes(key)) return;
+    const step = Number(button.dataset.step);
+    const selected = Number(button.dataset.value);
+    const isPip = button.dataset.value !== undefined;
+    if (isPip ? !Number.isSafeInteger(selected) || selected<1 : ![-1,1].includes(step)) return;
+    this.resourceQueue = this.resourceQueue.catch(error => console.error('ETMOS | Recurso', error)).then(async () => {
+      if (!this.isEditable) return;
+      const s = this.document.system;
+      const current = Math.max(0, Number(key==='empenho'?s.empenho:s[key].value) || 0);
+      const next = Math.max(0, isPip ? (current===selected?selected-1:selected) : current+step);
+      if (!Number.isSafeInteger(next) || next===current) return;
+      const changes = {[key==='empenho'?'system.empenho':`system.${key}.value`]:next};
+      if (key==='estresse') changes['system.fadiga'] = fatigueState(next, s.estresse.max).excess;
+      await this.document.update(changes);
+    });
+    return this.resourceQueue;
+  }
+}
+
 const LABELS = { funcao:'Funções', objeto:'Objetos', caracteristica:'Características', complemento:'Complementos' };
 const CREATOR_CODES = new Set(['Ag', 'Mut', 'Ada', 'No']);
 const escapeHTML = value => foundry.utils.escapeHTML(String(value ?? ''));
@@ -649,6 +744,7 @@ Hooks.once('init', () => {
   CONFIG.Item.documentClass = EtmosItem;
   CONFIG.Actor.documentClass = EtmosActor;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor, 'etmos', EtmosSheet, {types:['personagem','criatura'], makeDefault:true, label:'Ficha ETMOS'});
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor, 'etmos', EtmosArcanaSheet, {types:['personagem','criatura'], makeDefault:false, label:'Ficha ETMOS · Arcana'});
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Item, 'etmos', EtmosItemSheet, {types:['particula','habilidade','origem','equipamento'], makeDefault:true, label:'Item ETMOS'});
 });
 
@@ -676,7 +772,7 @@ Hooks.once('ready', async () => {
   } catch (error) { console.error('ETMOS | Não foi possível organizar os compêndios por nível.', error); }
 });
 
-export { EtmosConjuration, EtmosRollDialog };
+export { EtmosConjuration, EtmosRollDialog, EtmosArcanaSheet };
 
 Hooks.on('createItem', (item, options, userId) => {
   if(userId === game.user.id && item.parent?.documentName === 'Actor' && item.type === 'habilidade' && /…|\.\.\./.test(item.name)) item.sheet.render(true);
