@@ -24,7 +24,7 @@ Create characters with their starting choices gathered in one window, drag parti
 | **Requirement** | **Version** |
 | --- | --- |
 | Foundry VTT | V13 or V14 Stable, targeting Build 367 |
-| ETMOS for Foundry | 1.1.0 |
+| ETMOS for Foundry | 1.1.1 |
 | Reference material | ETMOS RPG, by Rafa Reis and Editora Balde Galático |
 
 This package is a **standalone Foundry game system** and does not require another system to be installed. Its structure has been validated through isolated tests; full functionality still needs to be confirmed in actual installations of both Foundry versions.

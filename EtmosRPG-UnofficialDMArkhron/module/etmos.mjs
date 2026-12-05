@@ -1,3 +1,5 @@
+import {bindChatParticles} from './chat-particles.mjs';
+
 const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
   .then(response => response.ok ? response.json() : {})
   .catch(error => { console.error('ETMOS | Glossário indisponível', error); return {}; });
@@ -739,6 +741,7 @@ function addEtmosGeneratorButton(app,element){
 }
 Hooks.on('renderActorDirectory',addEtmosGeneratorButton);
 Hooks.on('renderApplicationV2',addEtmosGeneratorButton);
+Hooks.on('renderChatMessageHTML', (message, html) => bindChatParticles(message, html));
 
 Hooks.once('init', () => {
   CONFIG.Item.documentClass = EtmosItem;

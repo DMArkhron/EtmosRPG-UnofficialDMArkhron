@@ -45,7 +45,7 @@ sheet.isEditable=false;await adjust('estresse',{step:'1'});assert.equal(actor.sy
 actor.system.estresse.value=4;actor.system.ferimentos.value=2;actor.system.empenho=3;
 context=await sheet._prepareContext({});
 const manifest=JSON.parse(await fs.readFile(path.join(root,'system.json'),'utf8'));
-assert.equal(manifest.id,'etmos');assert.equal(manifest.version,'1.1.0');assert.ok(manifest.styles.includes('styles/arcana.css'));
+assert.equal(manifest.id,'etmos');assert.match(manifest.version,/^1\.\d+\.\d+$/);assert.ok(manifest.styles.includes('styles/arcana.css'));
 for(const file of [...manifest.styles,...manifest.esmodules])await fs.access(path.join(root,file));
 console.log('PASS — sheet registration, inherited actions, attribute/complexity context, resources, fatigue, progression and access checks');
 export {root, actor, sheet, context};

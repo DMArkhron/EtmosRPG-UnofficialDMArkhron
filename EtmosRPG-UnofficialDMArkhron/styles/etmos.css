@@ -72,6 +72,11 @@
 .chat-message .etmos-token-funcao{--tone:#634569;background:#f0e9f2}.chat-message .etmos-token-objeto{--tone:#4c7180;background:#e8f1f3}.chat-message .etmos-token-caracteristica{--tone:#98754b;background:#f5eee2}.chat-message .etmos-token-complemento{--tone:#78824e;background:#eef2e4}
 .chat-message .etmos-token-mark{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:3px;background:var(--tone);color:#fff;font:800 11px system-ui,sans-serif}
 .chat-message .etmos-token-name{min-width:0}.chat-message .etmos-chat-token code{margin-left:2px;color:var(--tone);background:transparent;font:800 10px system-ui,sans-serif}
+/* Particle consultation links retain the color and compact geometry of the tokens. */
+.chat-message button.etmos-particle-link{appearance:none;width:auto;height:auto;min-height:0;margin:0;line-height:1.2;text-align:left;white-space:normal;cursor:pointer;box-shadow:none;text-shadow:none;transition:box-shadow .14s,border-color .14s}
+.chat-message button.etmos-particle-link:hover:not(:disabled),.chat-message button.etmos-particle-link:focus-visible{outline:2px solid var(--tone);outline-offset:2px;box-shadow:0 0 7px color-mix(in srgb,var(--tone) 35%,transparent)}
+.chat-message button.etmos-particle-link:hover:not(:disabled) .etmos-token-name{text-decoration:underline;text-underline-offset:2px}
+.chat-message button.etmos-particle-link:disabled{opacity:.65;cursor:wait}
 .chat-message .etmos-chat-intention{padding:9px 11px 11px;border-top:1px solid #e0d4df;background:#f7f1e9}
 .chat-message .etmos-chat-intention small{color:#60466d;font:800 10px system-ui,sans-serif;letter-spacing:.09em}
 .chat-message .etmos-chat-intention p{margin:4px 0 0;color:#342b35;font:13px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
