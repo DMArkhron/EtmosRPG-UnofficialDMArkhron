@@ -1,4 +1,5 @@
 import {bindChatParticles} from './chat-particles.mjs';
+import {canCreateEtmosCharacter, mountEtmosGeneratorButton} from './generator-access.mjs';
 
 const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
   .then(response => response.ok ? response.json() : {})
@@ -660,6 +661,7 @@ class EtmosCharacterGenerator extends HandlebarsApplicationMixin(ApplicationV2) 
   get title(){return 'Criar personagem ETMOS';}
   async _prepareContext(options){
     const context=await super._prepareContext(options);
+    context.canCreateCharacter=canCreateEtmosCharacter(game.user);
     const kinds=['funcao','objeto','caracteristica','origem','pratica','teorica'];
     const packs={...ETMOS_PACKS,origem:'origens'};
     for(const kind of kinds){
@@ -694,6 +696,7 @@ class EtmosCharacterGenerator extends HandlebarsApplicationMixin(ApplicationV2) 
   }
   static async create(event,button){
     if(this.working)return;
+    if(!canCreateEtmosCharacter(game.user)){ui.notifications.warn('Peça ao Mestre para habilitar a permissão Criar Atores para seu perfil.');return;}
     const root=this.element;
     const name=root.querySelector('[name="character-name"]')?.value.trim();
     if(!name){ui.notifications.warn('Informe o nome do personagem.');return;}
@@ -717,7 +720,8 @@ class EtmosCharacterGenerator extends HandlebarsApplicationMixin(ApplicationV2) 
     try{
       const [documents,complements]=await Promise.all([Promise.all(selected.map(item=>fromUuid(item.uuid))),pack.getDocuments()]);
       if(documents.some(doc=>!doc))throw new Error('Uma escolha do compêndio está indisponível.');
-      actor=await Actor.create({name,type:'personagem',system:{nivel:1,origem:world,idade:Math.max(0,Number(root.querySelector('[name="character-age"]')?.value || 0)),atributos:attrs}});
+      const ownership=game.user.isGM ? {} : {ownership:{default:CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE,[game.user.id]:CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER}};
+      actor=await Actor.create({name,type:'personagem',...ownership,system:{nivel:1,origem:world,idade:Math.max(0,Number(root.querySelector('[name="character-age"]')?.value || 0)),atributos:attrs}});
       const sources=[...documents,...complements].map(doc=>{const data=doc.toObject();delete data._id;return data;});
       await actor.createEmbeddedDocuments('Item',sources);
       ui.notifications.info(`${name} criado com Grimório, Origem e Habilidades.`);
@@ -731,13 +735,8 @@ class EtmosCharacterGenerator extends HandlebarsApplicationMixin(ApplicationV2) 
 }
 function addEtmosGeneratorButton(app,element){
   if(!(app instanceof foundry.applications.sidebar.tabs.ActorDirectory))return;
-  const root=element?.querySelector?element:app.element;
-  const header=root?.querySelector('.directory-header, [data-application-part="header"]');
-  if(!header || header.querySelector('.etmos-generator-launch') || !game.user?.hasPermission?.('ACTOR_CREATE'))return;
-  const row=document.createElement('div');row.className='etmos-generator-launch';
-  const button=document.createElement('button');button.type='button';button.innerHTML='<i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Gerar personagem ETMOS';
-  button.addEventListener('click',()=>new EtmosCharacterGenerator().render(true));
-  row.append(button);header.append(row);
+  const root=element?.querySelector?element:(element?.[0]?.querySelector?element[0]:app.element);
+  mountEtmosGeneratorButton(root,()=>new EtmosCharacterGenerator().render(true));
 }
 Hooks.on('renderActorDirectory',addEtmosGeneratorButton);
 Hooks.on('renderApplicationV2',addEtmosGeneratorButton);

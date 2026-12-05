@@ -24,7 +24,7 @@ Create characters with their starting choices gathered in one window, drag parti
 | **Requirement** | **Version** |
 | --- | --- |
 | Foundry VTT | V13 or V14 Stable, targeting Build 367 |
-| ETMOS for Foundry | 1.1.1 |
+| ETMOS for Foundry | 1.1.2 |
 | Reference material | ETMOS RPG, by Rafa Reis and Editora Balde Galático |
 
 This package is a **standalone Foundry game system** and does not require another system to be installed. Its structure has been validated through isolated tests; full functionality still needs to be confirmed in actual installations of both Foundry versions.
@@ -49,7 +49,7 @@ https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/releases/latest/downlo
 - To try the Arcana sheet, open an actor's sheet configuration from the Foundry window header, select **Ficha ETMOS · Arcana**, and confirm. The classic sheet remains available.
 The interface labels below are shown in Portuguese in the system.
 
-- In the Actors directory, click **Gerar personagem ETMOS** (Generate ETMOS Character) to make your level 1 choices.
+- In the Actors directory, GMs and players can click **Gerar personagem ETMOS** (Generate ETMOS Character) to make level 1 choices. Players need Foundry's Create Actors permission to create a sheet, and each sheet they create belongs to them.
 - Browse the particle, Origin, and Ability compendiums; click an item to read its description or drag it onto an existing sheet.
 - On the sheet, open **Grimório → Conjurar** (Grimoire → Cast), build a phrase with known particles, and send your intent to chat.
 - Use the **Rolar** (Roll) buttons beside the attributes to apply Abilities and modifiers to a test.

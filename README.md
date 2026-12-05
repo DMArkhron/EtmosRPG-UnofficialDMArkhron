@@ -24,7 +24,7 @@ Crie personagens com as escolhas iniciais reunidas em uma janela, arraste partí
 | **Requisito** | **Versão** |
 | --- | --- |
 | Foundry VTT | V13 ou V14 Stable, com alvo no Build 367 |
-| ETMOS para Foundry | 1.1.1 |
+| ETMOS para Foundry | 1.1.2 |
 | Material de referência | ETMOS RPG, de Rafa Reis e Editora Balde Galático |
 
 O pacote funciona como **sistema de jogo próprio** do Foundry e não exige outro sistema instalado. A estrutura foi validada por testes isolados; o funcionamento completo ainda precisa ser confirmado em uma instalação real das duas versões.
@@ -45,7 +45,7 @@ O pacote funciona como **sistema de jogo próprio** do Foundry e não exige outr
 ## 🎮 Primeiros passos
 
 - Para experimentar a Ficha Arcana, abra a configuração de ficha de um ator (menu de cabeçalho do Foundry), selecione **Ficha ETMOS · Arcana** e confirme. A ficha clássica permanece disponível.
-- No diretório de Atores, clique em **Gerar personagem ETMOS** para fazer as escolhas do nível 1.
+- No diretório de Atores, mestres e jogadores podem clicar em **Gerar personagem ETMOS** para fazer as escolhas do nível 1. Para criar a ficha, jogadores precisam da permissão Criar Atores do Foundry; cada ficha criada por um jogador pertence a ele.
 - Consulte os compêndios de partículas, Origens e Habilidades; clique em um item para ler sua descrição ou arraste-o para uma ficha existente.
 - Na ficha, abra **Grimório → Conjurar**, monte a frase com partículas conhecidas e envie sua intenção ao chat.
 - Clique em qualquer partícula de uma Frase Mágica no chat para abrir seu compêndio e consultar a descrição original.
