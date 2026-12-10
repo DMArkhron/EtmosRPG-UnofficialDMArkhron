@@ -2,8 +2,8 @@
 .etmos-grimoire-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.etmos-grimoire-heading h2{flex:1;margin:0}.etmos-grimoire-heading button{font-size:15px;padding:7px 16px}.etmos .etmos-guide,.etmos-cast .etmos-guide{font:13px/1.4 sans-serif;color:#65576a;margin:9px 0 13px}.etmos-group h3{display:flex;align-items:center;gap:7px}.etmos-group h3 img{width:22px;height:22px}.etmos-group h3 span{margin-left:auto}.etmos-group-funcao{border-top:3px solid #634569}.etmos-group-objeto{border-top:3px solid #4c7180}.etmos-group-caracteristica{border-top:3px solid #98754b}.etmos-group-complemento{border-top:3px solid #78824e}.etmos-empty{font:italic 12px sans-serif;color:#8b8188;margin:8px}.etmos-cast .window-content{background:#f4eee0;color:#29243b;padding:15px}.etmos-conjuration{height:100%;overflow-y:auto;font-family:Georgia,serif}.etmos-selection{display:flex;gap:10px;margin:10px 0}.etmos-selection span{flex:1;padding:9px;background:#e9dfd9;border-radius:5px}.etmos-cast-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.etmos-cast-grid section{background:#eae1db;border-radius:6px;padding:8px;min-height:100px}.etmos-cast-grid h3{margin:0 0 7px;border-bottom:1px solid #baaab0}.etmos-cast-grid small{float:right}.etmos-choice-list{max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}.etmos-choice-list button{display:flex;justify-content:space-between;gap:7px;min-height:27px;padding:4px 7px;text-align:left;border:1px solid #c4b8b7;border-radius:4px;background:#fffaf1;color:#29243b;cursor:pointer}.etmos-choice-list button:hover,.etmos-choice-list button.selected{border-color:#604668;background:#ded1e3}.etmos-choice-list code,.etmos-sequence code{color:#654b71}.etmos-sequence{min-height:35px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}.etmos-sequence span{background:#ded1e3;border-radius:5px;padding:4px 6px}.etmos-sequence button{background:none;border:0;color:#582e4e;cursor:pointer}.etmos-preview{display:flex;flex-direction:column;gap:4px;background:#fffaf1;border-left:4px solid #604668;padding:10px;margin:12px 0}.etmos-preview strong{font-size:19px}.etmos-intention{display:block;font-weight:bold}.etmos-intention textarea{display:block;width:100%;min-height:75px;margin-top:5px;background:#fffaf1;color:#29243b}.etmos-conjuration footer{text-align:right;margin:10px 0}.etmos-conjuration footer button{background:#51365c;color:white;border:0;border-radius:5px;padding:9px 18px;cursor:pointer}.etmos-chat .phrase{font-size:1.25em;font-weight:bold}.etmos-chat-parts{font-size:.85em;opacity:.8}
 /* Legibilidade sobre os temas claro e escuro do Foundry V13. */
 .etmos-sheet .window-content,.etmos-cast .window-content{background:#f5f0e6!important;color:#292435!important}
-.etmos-sheet .etmos h2,.etmos-sheet .etmos h3,.etmos-cast .etmos-conjuration h3{color:#30273d!important;text-shadow:none!important}
-.etmos-sheet .etmos h2{font-size:21px;font-weight:700}
+.etmos-sheet .etmos:not(:where(.arcana)) h2,.etmos-sheet .etmos:not(:where(.arcana)) h3,.etmos-cast .etmos-conjuration h3{color:#30273d!important;text-shadow:none!important}
+.etmos-sheet .etmos:not(:where(.arcana)) h2{font-size:21px;font-weight:700}
 .etmos-sheet .etmos-grimoire h3{font-size:16px;font-weight:700;letter-spacing:0;border-bottom:1px solid #c9bcbc;padding-bottom:8px}
 .etmos-sheet .etmos-item{padding:7px 4px;font-size:15px;min-height:36px}
 .etmos-sheet .etmos-item code{background:#3c304a;color:#fff;padding:4px 7px;border-radius:4px}
@@ -100,16 +100,16 @@
 .etmos-sheet .etmos-origin-tab h2{margin:2px 0 8px;color:#302737;font:700 23px Georgia,serif}
 .etmos-sheet .etmos-origin-tab>p{margin:0 0 13px;color:#55465b;font:13px/1.4 system-ui,sans-serif}
 .etmos-sheet .etmos-origin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.etmos-sheet .etmos-origin-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;background:#fffaf2;border:1px solid #d6c2c9;border-top:4px solid #a66372;border-radius:7px;color:#302737}
-.etmos-sheet .etmos-origin-card header{display:flex;align-items:center;gap:10px}
-.etmos-sheet .etmos-origin-card header img{width:37px;height:37px}
-.etmos-sheet .etmos-origin-card header h3{margin:0;color:#392a3c;font:700 16px Georgia,serif}
-.etmos-sheet .etmos-origin-card header span{color:#805162;font:700 11px system-ui,sans-serif}
-.etmos-sheet .etmos-origin-card p{margin:0;font:13px/1.5 system-ui,sans-serif;color:#403740}
-.etmos-sheet .etmos-origin-card .etmos-origin-detail{border-left:2px solid #a66372;padding-left:7px}
-.etmos-sheet .etmos-origin-card footer{display:flex;justify-content:flex-end;gap:6px;margin-top:auto;padding-top:8px}
-.etmos-sheet .etmos-origin-card footer button{width:auto;height:31px;padding:5px 9px;font:700 11px system-ui,sans-serif}
-.etmos-sheet .etmos-origin-card footer button:last-child{background:#eee3e5;color:#643749}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;background:#fffaf2;border:1px solid #d6c2c9;border-top:4px solid #a66372;border-radius:7px;color:#302737}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card header{display:flex;align-items:center;gap:10px}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card header img{width:37px;height:37px}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card header h3{margin:0;color:#392a3c;font:700 16px Georgia,serif}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card header span{color:#805162;font:700 11px system-ui,sans-serif}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card p{margin:0;font:13px/1.5 system-ui,sans-serif;color:#403740}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card .etmos-origin-detail{border-left:2px solid #a66372;padding-left:7px}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card footer{display:flex;justify-content:flex-end;gap:6px;margin-top:auto;padding-top:8px}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card footer button{width:auto;height:31px;padding:5px 9px;font:700 11px system-ui,sans-serif}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-card footer button:last-child{background:#eee3e5;color:#643749}
 .etmos-sheet .etmos-origin-empty{grid-column:1/-1;padding:25px;text-align:center;border:1px dashed #bda4af;border-radius:6px;color:#5d5062}
 @media(max-width:650px){.etmos-sheet .etmos-origin-list{grid-template-columns:1fr}}
 .chat-message .etmos-origin-chat{border:1px solid #d1b3bf;border-radius:7px;overflow:hidden;background:#fffaf3;color:#342b35;font:13px/1.4 system-ui,sans-serif}
@@ -118,10 +118,10 @@
 .chat-message .etmos-origin-chat h3{margin:9px 10px 2px;color:#3c283a;font:700 18px Georgia,serif}
 .chat-message .etmos-origin-chat p{margin:5px 10px 10px;color:#3f3540}
 .chat-message .etmos-origin-chat .etmos-origin-tags{color:#8b5367;font-weight:700;font-size:11px}
-.etmos-sheet .etmos-origin-choice{display:flex;align-items:end;gap:6px;margin-top:3px}
-.etmos-sheet .etmos-origin-choice label{flex:1;min-width:0;color:#795365;font:700 11px system-ui,sans-serif}
-.etmos-sheet .etmos-origin-choice input{display:block;width:100%;height:29px;margin-top:3px;padding:4px 7px;font:12px system-ui,sans-serif;background:#fff;color:#342b35}
-.etmos-sheet .etmos-origin-choice button{width:auto;height:29px;padding:4px 8px;font:700 11px system-ui,sans-serif}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-choice{display:flex;align-items:end;gap:6px;margin-top:3px}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-choice label{flex:1;min-width:0;color:#795365;font:700 11px system-ui,sans-serif}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-choice input{display:block;width:100%;height:29px;margin-top:3px;padding:4px 7px;font:12px system-ui,sans-serif;background:#fff;color:#342b35}
+.etmos-sheet :where(.etmos-origin-tab) .etmos-origin-choice button{width:auto;height:29px;padding:4px 8px;font:700 11px system-ui,sans-serif}
 .etmos-sheet .etmos-save-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 9px;color:#5c4c62;font:12px system-ui,sans-serif}
 .etmos-sheet .etmos-save-row button{width:auto;min-width:100px;height:32px;padding:5px 10px;font:700 12px system-ui,sans-serif}
 .etmos-sheet .etmos-stat input:focus{outline:2px solid #6c4b7d;outline-offset:1px}

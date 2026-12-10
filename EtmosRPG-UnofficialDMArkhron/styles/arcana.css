@@ -41,6 +41,20 @@
 .etmos.arcana .arcana-pip.marked{background:var(--tone)}
 .etmos.arcana .arcana-pip.marked::after{background:#fff;opacity:.32}
 .etmos.arcana .arcana-pip:focus-visible{filter:drop-shadow(0 0 3px #ffe2a8);background:#ffe2a8}
+.etmos.arcana .arcana-feature h3 {
+  color: var(--tone) !important;
+  font-weight: 700;
+}
+.etmos.arcana .arcana-feature small {
+  font-size: 11px;
+}
+.etmos.arcana .arcana-feature p {
+  color: #e0d4e5;
+  font-size: 13px;
+}
+.etmos.arcana .arcana-origin-choice label {
+  min-width: 0;
+}
 @container (min-width:751px){
   .arcana-complexity{display:grid;grid-template-columns:minmax(165px,.8fr) minmax(0,2fr);gap:8px 15px;align-items:center}
   .arcana-complexity-title{display:block}.arcana-complexity-title>span{display:block;text-align:left;font-size:10px;margin-top:2px}

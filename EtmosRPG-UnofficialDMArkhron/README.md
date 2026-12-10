@@ -24,7 +24,7 @@ Crie personagens com as escolhas iniciais reunidas em uma janela, arraste partí
 | **Requisito** | **Versão** |
 | --- | --- |
 | Foundry VTT | V13 ou V14 Stable, com alvo no Build 367 |
-| ETMOS para Foundry | 1.1.2 |
+| ETMOS para Foundry | 1.1.3 |
 | Material de referência | ETMOS RPG, de Rafa Reis e Editora Balde Galático |
 
 O pacote funciona como **sistema de jogo próprio** do Foundry e não exige outro sistema instalado. A estrutura foi validada por testes isolados; o funcionamento completo ainda precisa ser confirmado em uma instalação real das duas versões.
