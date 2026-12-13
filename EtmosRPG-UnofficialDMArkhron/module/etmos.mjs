@@ -1,5 +1,7 @@
 import {bindChatParticles} from './chat-particles.mjs';
 import {canCreateEtmosCharacter, mountEtmosGeneratorButton} from './generator-access.mjs';
+import {SKILL_TYPES, ORIGIN_WORLDS, skillKind, choicesWith} from './data-choices.mjs';
+import {generatorGrant, generatorSpecializations, updateGeneratorBenefits} from './generator-benefits.mjs';
 
 const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
   .then(response => response.ok ? response.json() : {})
@@ -55,6 +57,8 @@ class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.she
     context.description=String(system.descricao || '').trim();
     for(const value of ['História','Geografia','Herbologia','Computação']) context['knowledge'+value] = system.especializacao === value;
     context.knowledge = item.type === 'habilidade' && /^Conhecimento em/.test(item.name);
+    context.skillTypes = choicesWith(SKILL_TYPES, system.tipo);
+    context.worlds = choicesWith(ORIGIN_WORLDS, system.mundo);
     return context;
   }
   static async submit(event,form,formData){
@@ -106,8 +110,8 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     context.origins = this.document.items.filter(item => item.type === 'origem');
     context.skills = this.document.items.filter(item => item.type === 'habilidade');
-    context.practicalSkills = context.skills.filter(item => String(item.system.tipo).toLowerCase().includes('prática'));
-    context.theoreticalSkills = context.skills.filter(item => String(item.system.tipo).toLowerCase().includes('teórica'));
+    context.practicalSkills = context.skills.filter(item => skillKind(item.system.tipo) === 'pratica');
+    context.theoreticalSkills = context.skills.filter(item => skillKind(item.system.tipo) === 'teorica');
     context.groups = ['funcao','objeto','caracteristica','complemento'].map(key => ({ key, label: {funcao:'Funções',objeto:'Objetos',caracteristica:'Características',complemento:'Complementos'}[key], items: this.document.items.filter(i => i.type === 'particula' && i.system.categoria === key) }));
     return context;
   }
@@ -189,7 +193,7 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const dropped = await super._onDropItem(event, item);
     if (dropped?.type === 'origem' || dropped?.type === 'habilidade') {
       this.activeTab = 'caracteristicas';
-      this.activeSubtab = dropped.type === 'origem' ? 'origem' : String(dropped.system.tipo).toLowerCase().includes('teórica') ? 'teorica' : 'pratica';
+      this.activeSubtab = dropped.type === 'origem' ? 'origem' : skillKind(dropped.system.tipo) === 'teorica' ? 'teorica' : 'pratica';
       await this.render();
     }
     return dropped;
@@ -244,7 +248,10 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const picker = new foundry.applications.apps.FilePicker({type:'image',current:this.document.img,callback:path=>this.document.update({img:path})});
     await picker.browse();
   }
-  static async remove(event, button) { await this.document.deleteEmbeddedDocuments('Item', [button.dataset.id]); }
+  static async remove(event, button) {
+    if (!this.isEditable) return;
+    await this.document.deleteEmbeddedDocuments('Item', [button.dataset.id]);
+  }
 
 }
 
@@ -667,7 +674,7 @@ class EtmosCharacterGenerator extends HandlebarsApplicationMixin(ApplicationV2) 
     for(const kind of kinds){
       const pack=game.packs.get(`etmos.${packs[kind]}`);
       const docs=pack?await pack.getDocuments():[];
-      this.catalog[kind]=docs.map(doc=>({uuid:doc.uuid,name:doc.name,code:doc.system.codigo || '',description:doc.system.descricao || '',mundo:doc.system.mundo || 'Ambos'})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+      this.catalog[kind]=docs.map(doc=>({uuid:doc.uuid,name:doc.name,code:doc.system.codigo || '',description:doc.system.descricao || '',mundo:kind==='origem' ? (doc.system.mundo || 'Ambos') : ''})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
     }
     context.groups=[['funcao','Funções',2],['objeto','Objetos',3],['caracteristica','Características',4],['origem','Características de Origem',2],['pratica','Habilidades Práticas',2],['teorica','Habilidades Teóricas',2]].map(([kind,label,count])=>({kind,label,slots:Array.from({length:count},(_,i)=>({number:i+1})),items:this.catalog[kind]}));
     return context;
@@ -689,7 +696,9 @@ class EtmosCharacterGenerator extends HandlebarsApplicationMixin(ApplicationV2) 
       for(const select of root.querySelectorAll('[data-select-kind]')){
         if(select.selectedOptions[0]?.disabled)select.value='';
         const item=this.catalog[select.dataset.selectKind]?.find(entry=>entry.uuid===select.value);
-        select.closest('.etmos-generator-choice')?.querySelector('.etmos-generator-description')?.replaceChildren(document.createTextNode(item?.description || 'Selecione para ler a descrição.'));
+        const slot = select.closest('.etmos-generator-choice');
+        slot.querySelector('.etmos-generator-description').textContent = item?.description || 'Selecione para ler a descrição.';
+        updateGeneratorBenefits(slot, item, select.dataset.selectKind, this.catalog);
       }
     };
     root.addEventListener('change',update);root.addEventListener('input',update);update();
@@ -706,23 +715,63 @@ class EtmosCharacterGenerator extends HandlebarsApplicationMixin(ApplicationV2) 
     if(!['Mundano','Fantástico'].includes(world)){ui.notifications.warn('Escolha Mundano ou Fantástico.');return;}
     const counts={funcao:2,objeto:3,caracteristica:4,origem:2,pratica:2,teorica:2},selected=[];
     for(const [kind,count] of Object.entries(counts)){
-      const picks=[...root.querySelectorAll(`[data-select-kind="${kind}"]`)].map(select=>this.catalog[kind]?.find(item=>item.uuid===select.value));
+      const selects = [...root.querySelectorAll(`[data-select-kind="${kind}"]`)];
+      const picks = selects.map(select => this.catalog[kind].find(item => item.uuid === select.value));
       if(picks.length!==count||picks.some(item=>!item)){ui.notifications.warn(`Preencha as ${count} escolhas de ${kind}.`);return;}
       if(kind==='origem' && picks.some(item=>item.mundo!=='Ambos' && item.mundo!==world)){ui.notifications.warn('Uma característica de Origem não corresponde à origem escolhida.');return;}
       if(kind!=='pratica' && kind!=='teorica' && new Set(picks.map(item=>item.uuid)).size!==count){ui.notifications.warn(`Evite escolhas repetidas em ${kind}.`);return;}
-      if(['pratica','teorica'].includes(kind) && picks[0].uuid===picks[1].uuid && !STACKABLE_SKILLS.has(picks[0].name)){ui.notifications.warn(`${picks[0].name} não está cadastrada como habilidade repetível.`);return;}
-      selected.push(...picks);
+      for (const [index, item] of picks.entries()) {
+        const slot = selects[index].closest('.etmos-generator-choice');
+        const grant = generatorGrant(kind, item.name, this.catalog);
+        const extra = grant?.options.find(option => option.uuid === slot.querySelector('[data-grant]').value);
+        if (grant && !extra) {
+          ui.notifications.warn(`Escolha o benefício de ${item.name}.`);
+          return;
+        }
+        const specialized = extra ?? item;
+        const specializations = generatorSpecializations(specialized.name);
+        const specialization = specializations.length ? slot.querySelector('[data-specialization]').value : '';
+        if (specializations.length && !specializations.includes(specialization)) {
+          ui.notifications.warn(`Escolha a especialização de ${specialized.name}.`);
+          return;
+        }
+        const detail = kind === 'origem' && extra
+          ? (specialization ? `${extra.name} (${specialization})` : extra.name)
+          : '';
+        selected.push({item, detail, specialization: extra ? '' : specialization});
+        if (extra) selected.push({item: extra, specialization});
+      }
+    }
+    const pickedIds = new Set();
+    for (const {item} of selected) {
+      const repeatable = STACKABLE_SKILLS.has(item.name) || /^Conhecimento em/.test(item.name) ||
+        ['Artesão', 'Linguista', 'Treinamento Mágico'].includes(item.name);
+      if (pickedIds.has(item.uuid) && !repeatable) {
+        ui.notifications.warn(`${item.name} já foi escolhida. Confira também os benefícios adicionais.`);
+        return;
+      }
+      pickedIds.add(item.uuid);
     }
     const pack=game.packs.get('etmos.complemento');
     if(!pack){ui.notifications.error('Compêndio de Complementos do Nível 1 indisponível.');return;}
     this.working=true;button.disabled=true;
     let actor;
     try{
-      const [documents,complements]=await Promise.all([Promise.all(selected.map(item=>fromUuid(item.uuid))),pack.getDocuments()]);
+      const [documents,complements]=await Promise.all([Promise.all(selected.map(({item})=>fromUuid(item.uuid))),pack.getDocuments()]);
       if(documents.some(doc=>!doc))throw new Error('Uma escolha do compêndio está indisponível.');
       const ownership=game.user.isGM ? {} : {ownership:{default:CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE,[game.user.id]:CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER}};
       actor=await Actor.create({name,type:'personagem',...ownership,system:{nivel:1,origem:world,idade:Math.max(0,Number(root.querySelector('[name="character-age"]')?.value || 0)),atributos:attrs}});
-      const sources=[...documents,...complements].map(doc=>{const data=doc.toObject();delete data._id;return data;});
+      const sources = [...documents, ...complements].map((doc, index) => {
+        const data = doc.toObject();
+        delete data._id;
+        const choice = selected[index];
+        if (choice?.detail) data.system.detalhe = choice.detail;
+        if (choice?.specialization) {
+          data.system.especializacao = choice.specialization;
+          if (/^Conhecimento em/.test(data.name)) data.name = `Conhecimento em ${choice.specialization}`;
+        }
+        return data;
+      });
       await actor.createEmbeddedDocuments('Item',sources);
       ui.notifications.info(`${name} criado com Grimório, Origem e Habilidades.`);
       await this.close();actor.sheet?.render(true);

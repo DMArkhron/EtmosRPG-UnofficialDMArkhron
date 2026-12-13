@@ -12,7 +12,7 @@
       <div class="arcana-identity-data">
         <label class="arcana-meta"><span>Idade</span><input name="system.idade" type="number" min="0" value="{{system.idade}}"/></label>
         <label class="arcana-meta"><span>Nível</span><input name="system.nivel" type="number" min="1" max="6" step="1" value="{{system.nivel}}"/></label>
-        <div class="arcana-meta arcana-effort"><label><span>Empenho</span><div class="arcana-counter"><button type="button" data-action="arcanaResource" data-resource="empenho" data-step="-1" aria-label="Gastar um dado de Empenho">−</button><input name="system.empenho" type="number" min="0" step="1" value="{{system.empenho}}" aria-label="Dados de Empenho"/><button type="button" data-action="arcanaResource" data-resource="empenho" data-step="1" aria-label="Adicionar um dado de Empenho">+</button></div></label></div>
+        <div class="arcana-meta arcana-effort"><span>Empenho</span><div class="arcana-counter"><button type="button" data-action="arcanaResource" data-resource="empenho" data-step="-1" aria-label="Gastar um dado de Empenho">−</button><input name="system.empenho" type="number" min="0" step="1" value="{{system.empenho}}" aria-label="Dados de Empenho"/><button type="button" data-action="arcanaResource" data-resource="empenho" data-step="1" aria-label="Adicionar um dado de Empenho">+</button></div></div>
       </div>
       <div class="arcana-attributes" aria-label="Atributos">
         {{#each attributes}}

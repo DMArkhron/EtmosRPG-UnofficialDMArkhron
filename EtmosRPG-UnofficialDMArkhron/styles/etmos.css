@@ -284,6 +284,8 @@
 .etmos-generator-group h3 small{font:700 11px system-ui,sans-serif;color:#66576a}
 .etmos-generator-choice{margin-top:9px;padding:8px;border-radius:5px;background:#fffaf2}
 .etmos-generator-description{min-height:27px;margin:7px 0 0;color:#55465c;font:12px/1.4 system-ui,sans-serif;white-space:pre-wrap}
+.etmos-generator-body .etmos-generator-benefit { margin-top: 8px; }
+.etmos-generator-body .etmos-generator-benefit[hidden] { display: none; }
 .etmos-generator-note{font-size:12px;color:#68596b}.etmos-generator-body footer{text-align:right;padding:12px 0}
 .etmos-generator-body footer button{border:0;border-radius:5px;padding:9px 19px;background:#51365c;color:#fff;font-weight:800;cursor:pointer}
 .etmos-generator-body footer button:disabled{opacity:.55}
@@ -346,3 +348,6 @@
 .etmos-item-detail-description h3{margin:0 0 10px;color:#35283d;font:700 19px Georgia,serif}
 .etmos-item-description-text{min-height:180px;white-space:pre-wrap;overflow-wrap:anywhere;color:#382e3c;font:14px/1.65 system-ui,sans-serif}
 .etmos-item-detail-description textarea{box-sizing:border-box;width:100%;min-height:230px;padding:10px;border:1px solid #bbaabc;border-radius:5px;background:#fffdf9;color:#302737;font:14px/1.55 system-ui,sans-serif;resize:vertical}
+/* Consulta de partículas na ficha clássica */
+.etmos-sheet .etmos-item .etmos-item-open{width:auto;height:auto;margin:0;padding:2px 4px;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.etmos-sheet .etmos-item .etmos-item-open:hover,.etmos-sheet .etmos-item .etmos-item-open:focus-visible{text-decoration:underline;outline:2px solid #705977;outline-offset:1px}
