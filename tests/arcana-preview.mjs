@@ -48,9 +48,10 @@ try {
   await page.locator('[data-tab="caracteristicas"]').click();await page.locator('[data-subtab="teorica"]').click();assert.equal(await page.locator('[data-etmos-subpanel="teorica"]').isVisible(),true);await page.screenshot({path:path.join(output,'arcana-habilidades.png')});
   await page.locator('[data-tab="marcos"]').click();assert.equal(await page.locator('.arcana-milestone:visible').count(),3);await page.screenshot({path:path.join(output,'arcana-marcos.png')});
   await page.locator('[data-tab="conceito"]').click();assert.equal(await page.locator('.arcana-concept-grid textarea:visible').count(),6);
+  await page.locator('[data-tab="inventario"]').click();assert.equal(await page.locator('.arcana-inventory-item:visible').count(),2);assert.equal(await page.locator('.arcana-inventory-item.is-totem .arcana-totem-token').count(),2);await page.screenshot({path:path.join(output,'arcana-inventario.png')});
   await page.locator('[data-tab="notas"]').click();assert.equal(await page.locator('[data-etmos-panel="notas"]').isVisible(),true);assert.equal(await page.locator('prose-mirror[name="system.anotacoes"]').count(),1);await page.screenshot({path:path.join(output,'arcana-notas.png')});
   assert.ok(await page.locator('.arcana-attribute .arcana-sigil-glyph').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).maskImage.includes('particulas/'))),'Attribute glyphs load from assets/particulas');
   await page.locator('[data-tab="ficha"]').click();await page.setViewportSize({width:500,height:850});await page.screenshot({path:path.join(output,'arcana-compacta.png')});
   assert.ok(await page.locator('.arcana').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal overflow at 500px');
-  assert.deepEqual(errors,[]);console.log('PASS — Handlebars render, normalized search, tabs, glyphs, notes tab, compact layout, screenshots');
+  assert.deepEqual(errors,[]);console.log('PASS — Handlebars render, normalized search, tabs, glyphs, inventory, notes tab, compact layout, screenshots');
 }finally{await browser.close();}

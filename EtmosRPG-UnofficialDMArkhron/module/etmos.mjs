@@ -2,7 +2,7 @@ import {bindChatParticles} from './chat-particles.mjs';
 import {canCreateEtmosCharacter, mountEtmosGeneratorButton} from './generator-access.mjs';
 import {SKILL_TYPES, ORIGIN_WORLDS, skillKind, choicesWith} from './data-choices.mjs';
 import {generatorGrant, generatorSpecializations, updateGeneratorBenefits} from './generator-benefits.mjs';
-import {glyph, sheetGlyph, floatingGlyphs, GLYPH_PARTIAL} from './glyphs.mjs';
+import {glyph, sheetGlyph, floatingGlyphs, phraseGlyphs, GLYPH_PARTIAL} from './glyphs.mjs';
 
 const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
   .then(response => response.ok ? response.json() : {})
@@ -37,7 +37,7 @@ class EtmosActor extends Actor {
     s.fadiga = fatigueState(s.estresse.value, s.estresse.max).excess;
   }
 }
-const ETMOS_ITEM_TITLES = {particula:'Partícula mágica',habilidade:'Habilidade',origem:'Característica de Origem',equipamento:'Equipamento'};
+const ETMOS_ITEM_TITLES = {particula:'Partícula mágica',habilidade:'Habilidade',origem:'Característica de Origem',equipamento:'Item de inventário'};
 const ETMOS_PARTICLE_LABELS = {funcao:'Função',objeto:'Objeto',caracteristica:'Característica',complemento:'Complemento'};
 class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2) {
   static DEFAULT_OPTIONS = {
@@ -60,12 +60,26 @@ class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.she
     context.knowledge = item.type === 'habilidade' && /^Conhecimento em/.test(item.name);
     context.skillTypes = choicesWith(SKILL_TYPES, system.tipo);
     context.worlds = choicesWith(ORIGIN_WORLDS, system.mundo);
+    if (context.equipment) {
+      system.quantidade ??= 1; system.usos ??= {value: 0, max: 0};
+      context.phrase = system.totem ? phraseGlyphs(system.frase) : [];
+    }
     return context;
   }
   static async submit(event,form,formData){
     if(!this.isEditable)return;
     const update = foundry.utils.expandObject(formData.object);
     if(this.document.type === 'habilidade' && /^Conhecimento em/.test(this.document.name) && update.system?.especializacao) update.name = `Conhecimento em ${update.system.especializacao}`;
+    if(this.document.type === 'equipamento'){
+      const s = update.system ??= {};
+      if(s.quantidade !== undefined) s.quantidade = Math.max(0, Math.floor(Number(s.quantidade) || 0));
+      if(s.usos){
+        const max = Math.max(0, Math.floor(Number(s.usos.max ?? this.document.system.usos?.max) || 0));
+        s.usos.max = max;
+        if(s.usos.value !== undefined) s.usos.value = Math.max(0, Math.floor(Number(s.usos.value) || 0));
+        if(max > 0 && s.usos.value > max) s.usos.value = max;
+      }
+    }
     await this.document.update(update);
   }
   async _preClose(options){
@@ -90,12 +104,14 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       switchEtmosTab: EtmosArcanaSheet.switchEtmosTab, switchEtmosSubtab: EtmosArcanaSheet.switchEtmosSubtab,
       shareOrigin: EtmosArcanaSheet.shareOrigin, shareSkill: EtmosArcanaSheet.shareSkill, saveOrigin: EtmosArcanaSheet.saveOrigin,
       levelUp: EtmosArcanaSheet.levelUp, toggleMilestone: EtmosArcanaSheet.toggleMilestone, claimBonus: EtmosArcanaSheet.claimBonus,
-      arcanaResource: EtmosArcanaSheet.adjustResource
+      arcanaResource: EtmosArcanaSheet.adjustResource,
+      createInventoryItem: EtmosArcanaSheet.createInventoryItem, inventoryQuantity: EtmosArcanaSheet.inventoryQuantity,
+      shareInventoryItem: EtmosArcanaSheet.shareInventoryItem, useTotem: EtmosArcanaSheet.useTotem
     }
   };
   /** scrollable: mantém a posição de rolagem quando a ficha é redesenhada após salvar. */
   static PARTS = {body: {template: 'systems/etmos/templates/actor-arcana.hbs', scrollable: ['']}};
-  static TABS = ['ficha', 'caracteristicas', 'conceito', 'marcos', 'notas'];
+  static TABS = ['ficha', 'caracteristicas', 'inventario', 'conceito', 'marcos', 'notas'];
   activeTab = 'ficha';
   activeSubtab = 'origem';
   particleFilter = '';
@@ -118,6 +134,7 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.milestonesActive = this.activeTab === 'marcos';
     context.conceptActive = this.activeTab === 'conceito';
     context.notesActive = this.activeTab === 'notas';
+    context.inventoryActive = this.activeTab === 'inventario';
     context.nextLevel = Math.min(6, Number(system.nivel || 1) + 1);
     context.canLevelUp = Number(system.nivel || 1) < 6 && ['fisico','mental','emocional'].every(key => Boolean(system.marcos?.[key]?.bonus) && Math.min(5,Math.max(Number(system.marcos?.[key]?.marcos || 0),Number(system.marcos?.[key]?.pontos || 0))) >= 5);
     context.originActive = this.activeSubtab === 'origem';
@@ -155,7 +172,9 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         truncated: maximum>20, settingsOpen:this.openResourceSettings.has(key),
         formula:key==='estresse'?'4 + Alma + bônus de Origem':'4 + ⌊Corpo ÷ 2⌋ + bônus de Origem'};
     });
-    context.glyphs = Object.fromEntries(['empenho','fadiga','reacao','ficha','caracteristicas','conceito','marcos','notas','complexidade'].map(key => [key, sheetGlyph(key)]));
+    context.inventory = this.document.items.filter(item => item.type === 'equipamento').map(inventoryEntry);
+    context.totemCount = context.inventory.filter(entry => entry.totem).length;
+    context.glyphs = Object.fromEntries(['empenho','fadiga','reacao','ficha','caracteristicas','inventario','conceito','marcos','notas','complexidade'].map(key => [key, sheetGlyph(key)]));
     context.floating = floatingGlyphs(particles.map(item => item.system.codigo));
     context.particleCount = particles.length;
     context.totalMilestones = context.milestones.reduce((sum, group) => sum + group.count, 0);
@@ -239,7 +258,7 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       });
     }
     if (!this.isEditable) {
-      for (const input of root.querySelectorAll('input[name],select[name],textarea[name],.etmos-origin-choice input,[data-action="arcanaResource"],[data-action="remove"],[data-action="toggleMilestone"],[data-action="claimBonus"],[data-action="levelUp"],[data-action="saveOrigin"]')) input.disabled = true;
+      for (const input of root.querySelectorAll('input[name],select[name],textarea[name],.etmos-origin-choice input,[data-action="arcanaResource"],[data-action="remove"],[data-action="toggleMilestone"],[data-action="claimBonus"],[data-action="levelUp"],[data-action="saveOrigin"],[data-action="inventoryQuantity"],[data-action="useTotem"],[data-action="createInventoryItem"]')) input.disabled = true;
     }
   }
 
@@ -336,6 +355,42 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.document.deleteEmbeddedDocuments('Item', [button.dataset.id]);
   }
 
+  /** Inventário: cria um item (ou Totem) no personagem e abre a ficha dele. */
+  static async createInventoryItem(event, button) {
+    if (!this.isEditable) return;
+    const totem = button.dataset.totem === 'true';
+    const [item] = await this.document.createEmbeddedDocuments('Item', [{
+      name: totem ? 'Novo Totem' : 'Novo item', type: 'equipamento', img: 'icons/svg/item-bag.svg',
+      system: {descricao: '', quantidade: 1, totem, frase: '', usos: {value: 0, max: 0}}
+    }]);
+    this.activeTab = 'inventario';
+    item?.sheet.render(true);
+  }
+  static async inventoryQuantity(event, button) {
+    if (!this.isEditable) return;
+    const item = this.document.items.get(button.dataset.id);
+    const step = Number(button.dataset.step);
+    if (!item || item.type !== 'equipamento' || ![-1, 1].includes(step)) return;
+    const next = Math.max(0, (Number(item.system.quantidade ?? 1) || 0) + step);
+    await item.update({'system.quantidade': next});
+  }
+  static async shareInventoryItem(event, button) {
+    const item = this.document.items.get(button.dataset.id);
+    if (!item || item.type !== 'equipamento') return;
+    await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor: this.document}), content: inventoryChatCard(item)});
+  }
+  /** Usa um Totem: posta a frase gravada no chat e, se o Totem tiver limite de usos, gasta um. */
+  static async useTotem(event, button) {
+    if (!this.isEditable) return;
+    const item = this.document.items.get(button.dataset.id);
+    if (!item || item.type !== 'equipamento' || !item.system.totem) return;
+    const max = Number(item.system.usos?.max || 0);
+    const value = Number(item.system.usos?.value || 0);
+    if (max > 0 && value <= 0) { ui.notifications.warn(`${item.name} não tem usos restantes.`); return; }
+    if (max > 0) await item.update({'system.usos.value': value - 1});
+    await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor: this.document}), content: inventoryChatCard(item, {used: true, remaining: max > 0 ? value - 1 : null, max})});
+  }
+
   static adjustResource(event, button) {
     if (!this.isEditable) return;
     const key = button.dataset.resource;
@@ -356,6 +411,30 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     return this.resourceQueue;
   }
+}
+
+/** Dados de um item de inventário para a ficha. */
+function inventoryEntry(item) {
+  const s = item.system;
+  const max = Number(s.usos?.max || 0);
+  return {
+    id: item.id, name: item.name, img: item.img, description: String(s.descricao ?? '').trim(),
+    quantity: Number(s.quantidade ?? 1) || 0, totem: Boolean(s.totem), frase: String(s.frase ?? '').trim(),
+    phrase: s.totem ? phraseGlyphs(s.frase) : [],
+    uses: s.totem && max > 0 ? {value: Number(s.usos?.value || 0), max, empty: Number(s.usos?.value || 0) <= 0} : null
+  };
+}
+
+/** Card de chat de um item de inventário ou de um Totem usado. */
+function inventoryChatCard(item, {used = false, remaining = null, max = 0} = {}) {
+  const safe = value => foundry.utils.escapeHTML(String(value ?? ''));
+  const s = item.system;
+  const phrase = s.totem ? phraseGlyphs(s.frase) : [];
+  const glyphs = phrase.length ? `<div class="etmos-totem-phrase">${phrase.map(g => `<span class="etmos-totem-token">${g.src ? `<img src="${g.src}" alt="">` : ''}<code>${safe(g.label)}</code></span>`).join('')}</div>` : '';
+  const label = s.totem ? (used ? 'TOTEM DE ETMOS ATIVADO' : 'TOTEM DE ETMOS') : 'ITEM DE INVENTÁRIO';
+  const quantity = !s.totem && Number(s.quantidade ?? 1) !== 1 ? ` <small>×${Number(s.quantidade ?? 1)}</small>` : '';
+  const uses = used && max > 0 ? `<p class="etmos-origin-tags">Usos restantes: ${remaining} de ${max}</p>` : '';
+  return `<div class="etmos-origin-chat etmos-inventory-chat${s.totem ? ' is-totem' : ''}"><header><img src="${safe(item.img)}" alt=""><span>${label}</span></header><h3>${safe(item.name)}${quantity}</h3>${glyphs}${s.descricao ? `<p>${safe(s.descricao)}</p>` : ''}${uses}</div>`;
 }
 
 /** Converte as anotações (HTML do editor) em HTML enriquecido, com links de documentos. */

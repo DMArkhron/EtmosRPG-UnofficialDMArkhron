@@ -93,7 +93,14 @@
       "especializacao": ""
     },
     "equipamento": {
-      "descricao": ""
+      "descricao": "",
+      "quantidade": 1,
+      "totem": false,
+      "frase": "",
+      "usos": {
+        "value": 0,
+        "max": 0
+      }
     },
     "origem": {
       "mundo": "Ambos",

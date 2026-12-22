@@ -1,10 +1,26 @@
 <div class="etmos-item-detail">
-  <header class="etmos-item-detail-header"><img src="{{item.img}}" alt=""/><div><small>ETMOS · {{kind}}</small>{{#if editable}}<input type="text" name="name" value="{{item.name}}" aria-label="Nome do item"/>{{else}}<h2>{{item.name}}</h2>{{/if}}</div></header>
+  <header class="etmos-item-detail-header"><img src="{{item.img}}" alt="" {{#if editable}}data-action="editImage" data-edit="img" title="Clique para trocar a imagem" class="etmos-item-editable-img"{{/if}}/><div><small>ETMOS · {{kind}}</small>{{#if editable}}<input type="text" name="name" value="{{item.name}}" aria-label="Nome do item"/>{{else}}<h2>{{item.name}}</h2>{{/if}}</div></header>
   <div class="etmos-item-detail-meta">
     {{#if particle}}<span class="etmos-item-tag etmos-item-tag-{{system.categoria}}">{{particleCategory}}</span>{{#if editable}}<label>Código<input type="text" name="system.codigo" value="{{system.codigo}}"/></label><label>Categoria<select name="system.categoria"><option value="funcao" {{#if cat_funcao}}selected{{/if}} >Função</option><option value="objeto" {{#if cat_objeto}}selected{{/if}} >Objeto</option><option value="caracteristica" {{#if cat_caracteristica}}selected{{/if}} >Característica</option><option value="complemento" {{#if cat_complemento}}selected{{/if}} >Complemento</option></select></label>{{else}}<code>{{system.codigo}}</code>{{/if}}{{/if}}
     {{#if knowledge}}<label>Especialização{{#if editable}}<select name="system.especializacao"><option value="">Escolha um conhecimento</option><option value="História" {{#if knowledgeHistória}}selected{{/if}}>História</option><option value="Geografia" {{#if knowledgeGeografia}}selected{{/if}}>Geografia</option><option value="Herbologia" {{#if knowledgeHerbologia}}selected{{/if}}>Herbologia</option><option value="Computação" {{#if knowledgeComputação}}selected{{/if}}>Computação</option></select>{{else}}{{system.especializacao}}{{/if}}</label>{{/if}}
     {{#if skill}}<span class="etmos-item-tag etmos-item-tag-habilidade">{{system.tipo}}</span>{{#if editable}}<label>Bônus<input type="number" name="system.bonus" value="{{system.bonus}}"/></label><label>Tipo<select name="system.tipo">{{#each skillTypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{else}}{{#if system.bonus}}<strong>Bônus: +{{system.bonus}}</strong>{{/if}}{{/if}}{{/if}}
     {{#if origin}}<span class="etmos-item-tag etmos-item-tag-origem">{{system.mundo}}</span>{{#if system.exclusivo}}<span class="etmos-item-tag">Exclusiva</span>{{/if}}{{#if editable}}<label>Procedência<select name="system.mundo">{{#each worlds}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>Exclusiva<input type="checkbox" name="system.exclusivo" {{#if system.exclusivo}}checked{{/if}}/></label><label>Escolha pessoal<input type="text" name="system.detalhe" value="{{system.detalhe}}"/></label>{{else}}{{#if system.detalhe}}<span>Escolha: {{system.detalhe}}</span>{{/if}}{{/if}}{{/if}}
+    {{#if equipment}}<span class="etmos-item-tag etmos-item-tag-equipamento">{{#if system.totem}}Totem de Etmos{{else}}Item{{/if}}</span>{{#if editable}}<label>Quantidade<input type="number" min="0" step="1" name="system.quantidade" value="{{system.quantidade}}"/></label><label>Totem de Etmos<input type="checkbox" name="system.totem" {{#if system.totem}}checked{{/if}}/></label>{{else}}<span>Quantidade: {{system.quantidade}}</span>{{/if}}{{/if}}
   </div>
+  {{#if equipment}}{{#if system.totem}}
+  <section class="etmos-item-totem">
+    <h3>Totem de Etmos</h3>
+    <p>Escreva a frase mágica gravada no Totem com os códigos das partículas, separados por espaço (ex.: <code>Am Ivi</code>).</p>
+    {{#if editable}}
+    <label class="etmos-item-totem-phrase-input">Frase gravada<input type="text" name="system.frase" value="{{system.frase}}" placeholder="Ex.: Am Ivi"/></label>
+    <div class="etmos-item-totem-uses">
+      <label>Usos restantes<input type="number" min="0" step="1" name="system.usos.value" value="{{system.usos.value}}"/></label>
+      <label>Usos máximos<input type="number" min="0" step="1" name="system.usos.max" value="{{system.usos.max}}"/></label>
+      <small>Deixe o máximo em 0 para um Totem sem limite de usos.</small>
+    </div>
+    {{else}}{{#if system.usos.max}}<p><strong>Usos:</strong> {{system.usos.value}} de {{system.usos.max}}</p>{{/if}}{{/if}}
+    {{#if phrase.length}}<div class="etmos-totem-phrase">{{#each phrase}}<span class="etmos-totem-token" title="{{title}}">{{#if src}}<img src="{{src}}" alt=""/>{{/if}}<code>{{label}}</code></span>{{/each}}</div>{{/if}}
+  </section>
+  {{/if}}{{/if}}
   <section class="etmos-item-detail-description"><h3>Descrição</h3>{{#if editable}}<textarea name="system.descricao" aria-label="Descrição">{{system.descricao}}</textarea>{{else}}<div class="etmos-item-description-text">{{#if description}}{{description}}{{else}}Sem descrição cadastrada.{{/if}}</div>{{/if}}</section>
 </div>

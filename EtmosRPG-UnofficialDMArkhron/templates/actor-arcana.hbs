@@ -87,6 +87,7 @@
   <nav class="arcana-tabs" aria-label="Abas da ficha">
     <button type="button" data-action="switchEtmosTab" data-tab="ficha" class="{{#if fichaActive}}active{{/if}}" aria-selected="{{fichaActive}}" title="{{glyphs.ficha.title}}">{{> etmosGlyph glyph=glyphs.ficha class="arcana-tab-glyph"}}<span>Grimório</span><small>{{particleCount}}</small></button>
     <button type="button" data-action="switchEtmosTab" data-tab="caracteristicas" class="{{#if featuresActive}}active{{/if}}" aria-selected="{{featuresActive}}" title="{{glyphs.caracteristicas.title}}">{{> etmosGlyph glyph=glyphs.caracteristicas class="arcana-tab-glyph"}}<span>Habilidades</span><small>{{skills.length}}</small></button>
+    <button type="button" data-action="switchEtmosTab" data-tab="inventario" class="{{#if inventoryActive}}active{{/if}}" aria-selected="{{inventoryActive}}" title="{{glyphs.inventario.title}}">{{> etmosGlyph glyph=glyphs.inventario class="arcana-tab-glyph"}}<span>Inventário</span><small>{{inventory.length}}</small></button>
     <button type="button" data-action="switchEtmosTab" data-tab="conceito" class="{{#if conceptActive}}active{{/if}}" aria-selected="{{conceptActive}}" title="{{glyphs.conceito.title}}">{{> etmosGlyph glyph=glyphs.conceito class="arcana-tab-glyph"}}<span>Conceito</span></button>
     <button type="button" data-action="switchEtmosTab" data-tab="marcos" class="{{#if milestonesActive}}active{{/if}}" aria-selected="{{milestonesActive}}" title="{{glyphs.marcos.title}}">{{> etmosGlyph glyph=glyphs.marcos class="arcana-tab-glyph"}}<span>Marcos</span><small>{{totalMilestones}}/15</small></button>
     <button type="button" data-action="switchEtmosTab" data-tab="notas" class="{{#if notesActive}}active{{/if}}" aria-selected="{{notesActive}}" title="{{glyphs.notas.title}}">{{> etmosGlyph glyph=glyphs.notas class="arcana-tab-glyph"}}<span>Notas</span></button>
@@ -191,6 +192,52 @@
         {{else}}<p class="arcana-empty">Nenhuma habilidade teórica.</p>{{/each}}
       </div>
     </section>
+  </div>
+
+  {{!-- ===================== INVENTÁRIO ===================== --}}
+  <div class="arcana-panel" data-etmos-panel="inventario" {{#unless inventoryActive}}hidden{{/unless}}>
+    <div class="arcana-section-heading">
+      <div><span class="arcana-eyebrow">O que o personagem carrega</span><h2>Inventário</h2></div>
+      {{#if editable}}
+      <div class="arcana-inventory-actions">
+        <button type="button" data-action="createInventoryItem" data-totem="false"><i class="fa-solid fa-plus" aria-hidden="true"></i> Novo item</button>
+        <button type="button" class="arcana-primary" data-action="createInventoryItem" data-totem="true">{{> etmosGlyph glyph=glyphs.complexidade class="arcana-button-glyph"}} Novo Totem</button>
+      </div>
+      {{/if}}
+    </div>
+    <p class="arcana-hint">Itens para a interpretação do personagem. Um <strong>Totem de Etmos</strong> guarda uma frase mágica escrita com os códigos das partículas. Clique em Abrir para editar nome, imagem, descrição, frase e usos.</p>
+    <div class="arcana-inventory-grid">
+      {{#each inventory}}
+      <article class="arcana-inventory-item {{#if totem}}is-totem{{/if}}">
+        <header>
+          <img src="{{img}}" alt=""/>
+          <div>
+            <h3>{{name}}</h3>
+            <small>{{#if totem}}Totem de Etmos{{#if uses}} · {{uses.value}}/{{uses.max}} usos{{/if}}{{else}}Item{{/if}}</small>
+          </div>
+          {{#unless totem}}
+          <div class="arcana-counter arcana-quantity" title="Quantidade">
+            <button type="button" data-action="inventoryQuantity" data-id="{{id}}" data-step="-1" aria-label="Diminuir quantidade de {{name}}">−</button>
+            <strong>{{quantity}}</strong>
+            <button type="button" data-action="inventoryQuantity" data-id="{{id}}" data-step="1" aria-label="Aumentar quantidade de {{name}}">+</button>
+          </div>
+          {{/unless}}
+        </header>
+        {{#if totem}}
+        <div class="arcana-totem-phrase" aria-label="Frase gravada">
+          {{#each phrase}}<span class="arcana-totem-token" title="{{title}}">{{> etmosGlyph glyph=this class="arcana-totem-glyph"}}<code>{{label}}</code></span>{{else}}<small>Nenhuma frase gravada.</small>{{/each}}
+        </div>
+        {{/if}}
+        {{#if description}}<p>{{description}}</p>{{/if}}
+        <footer>
+          <button type="button" data-action="editItem" data-id="{{id}}">Abrir</button>
+          <button type="button" data-action="shareInventoryItem" data-id="{{id}}"><i class="fa-solid fa-comment" aria-hidden="true"></i> Chat</button>
+          {{#if totem}}<button type="button" class="arcana-use-totem" data-action="useTotem" data-id="{{id}}" {{#if uses.empty}}disabled title="Sem usos restantes"{{/if}}><i class="fa-solid fa-wand-sparkles" aria-hidden="true"></i> Usar</button>{{/if}}
+          {{#if @root.editable}}<button type="button" class="arcana-remove" data-action="remove" data-id="{{id}}" aria-label="Remover {{name}}">×</button>{{/if}}
+        </footer>
+      </article>
+      {{else}}<p class="arcana-empty">Nenhum item. Crie um item ou um Totem, ou arraste itens do diretório de Itens.</p>{{/each}}
+    </div>
   </div>
 
   {{!-- ===================== CONCEITO ===================== --}}

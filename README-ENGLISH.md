@@ -11,6 +11,7 @@ Create characters with their starting choices gathered in one window, drag parti
 ## 🎯 Key features
 
 - 🎨 **Arcana sheet** — A single character sheet featuring the ETMOS Particle glyphs (Phys, Imu and Ani on the attributes, a glyph beside each grimoire particle and particles drifting in the header), an enlarged portrait, interactive resource markers, particle search, and growth rings.
+- 🎒 **Inventory tab** — Player-created roleplay items with quantities, and **ETMOS Totems**: the engraved magic phrase is shown with the particle glyphs, with optional uses and a Use button that posts the Totem to chat.
 - 📝 **Notes tab** — A personal journal with Foundry's rich-text editor and links dragged from journals, actors and items.
 - 🧭 **Character generator** — Attribute allocation and starting choices for particles, Origin traits, and Abilities.
 - 📚 **Organized compendiums** — Functions, Objects, Characteristics, Complements by level, Origins, and Practical and Theoretical Abilities. Click an item to read its description or drag it onto a sheet.

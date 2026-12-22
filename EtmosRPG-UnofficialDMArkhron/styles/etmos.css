@@ -284,3 +284,24 @@
 .etmos-item-description-text{min-height:180px;white-space:pre-wrap;overflow-wrap:anywhere;color:#382e3c;font:14px/1.65 system-ui,sans-serif}
 .etmos-item-detail-description textarea{box-sizing:border-box;width:100%;min-height:230px;padding:10px;border:1px solid #bbaabc;border-radius:5px;background:#fffdf9;color:#302737;font:14px/1.55 system-ui,sans-serif;resize:vertical}
 /* Consulta de partículas na ficha clássica */
+
+/* 1.2.0 — Itens de inventário e Totens de Etmos (ficha de item e chat) */
+.etmos-item-detail-header img.etmos-item-editable-img{cursor:pointer}
+.etmos-item-detail-header img.etmos-item-editable-img:hover{outline:2px solid #e3c27f;outline-offset:2px}
+.etmos-item-tag-equipamento{background:#7a5a33;color:#fff}
+.etmos-item-totem{margin:0 0 16px;padding:12px 14px;border:1px solid #c9a86b;border-left:5px solid #a07c47;border-radius:7px;background:#fbf4e6}
+.etmos-item-totem h3{margin:0 0 6px;color:#4a3420;font:700 18px Georgia,serif}
+.etmos-item-totem p{margin:0 0 10px;color:#5a4636;font-size:13px}
+.etmos-item-totem label{display:flex;flex-direction:column;gap:3px;color:#4a3420;font-size:12px;font-weight:750}
+.etmos-item-totem input{height:32px;padding:4px 8px;border:1px solid #c9a86b;border-radius:5px;background:#fffdf8;color:#302737;font:14px system-ui,sans-serif}
+.etmos-item-totem-phrase-input input{font:700 15px Georgia,serif;letter-spacing:.04em}
+.etmos-item-totem-uses{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.etmos-item-totem-uses small{grid-column:1/-1;color:#7a6450;font-size:11px}
+.etmos-totem-phrase{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:8px 10px;border-radius:6px;background:#231b2c}
+.etmos-totem-token{display:inline-flex;align-items:center;gap:4px}
+.etmos-totem-token img{width:28px;height:28px;object-fit:contain;border:0;filter:drop-shadow(0 0 3px #c9a6ec)}
+.etmos-totem-token code{color:#f0cc83;background:none;border:0;font:700 12px Georgia,serif}
+.chat-message .etmos-inventory-chat header{background:#6b5878}
+.chat-message .etmos-inventory-chat.is-totem header{background:#8a6534}
+.chat-message .etmos-inventory-chat h3 small{font:600 12px system-ui,sans-serif;color:#7d6a7d}
+.chat-message .etmos-inventory-chat .etmos-totem-phrase{margin:6px 10px 8px}

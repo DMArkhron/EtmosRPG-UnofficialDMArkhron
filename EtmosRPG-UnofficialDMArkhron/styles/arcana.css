@@ -88,7 +88,7 @@
 
 /* Recursos, condições e abas */
 .arcana-title-glyph{--size:22px;filter:drop-shadow(0 0 2px var(--tone))}
-.arcana-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.arcana-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 .arcana-tab-glyph{--size:19px;--tone:#a996b6;transition:background .15s}
 .etmos.arcana .arcana-tabs button.active .arcana-tab-glyph,
 .etmos.arcana .arcana-tabs button:hover .arcana-tab-glyph{--tone:var(--gold)}
@@ -139,3 +139,39 @@
 /* Telas estreitas */
 @container (max-width:750px){.arcana-sigil-glyph{--size:34px}}
 @container (max-width:530px){.arcana-sigil-glyph{--size:30px}.arcana-particle-tag{display:none}.arcana-tab-glyph{--size:16px}}
+
+/* =====================================================================
+   1.2.0 — Inventário e Totens de Etmos
+   ===================================================================== */
+.arcana-inventory-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.arcana-button-glyph{--size:17px;--tone:#24182a}
+.arcana-inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.arcana-inventory-item{
+  --tone:#c9b6d6;--shade:#5d4a6b;
+  display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;
+  border:1px solid #594861;border-top:2px solid var(--shade);border-radius:7px;background:var(--panel);
+}
+.arcana-inventory-item.is-totem{
+  --tone:#f0cc83;--shade:#a07c47;
+  background:radial-gradient(ellipse at 100% 0,#4a3a2a55,transparent 60%),var(--panel);
+  box-shadow:inset 0 0 22px #d9b6780d;
+}
+.arcana-inventory-item>header{display:flex;align-items:center;gap:9px;min-width:0}
+.arcana-inventory-item>header img{width:42px;height:42px;flex:none;object-fit:contain;border:1px solid var(--shade);border-radius:6px;background:#181421;padding:3px}
+.arcana-inventory-item>header>div:not(.arcana-counter){flex:1;min-width:0}
+.arcana-inventory-item h3{font-size:16px!important;overflow-wrap:anywhere}
+.arcana-inventory-item>header small{color:var(--tone);font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.arcana-inventory-item>p{font-size:12px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.arcana-quantity{grid-template-columns:23px 30px 23px;min-width:0}
+.arcana-quantity strong{text-align:center;font:700 16px/1 Georgia,serif;color:var(--ink)}
+.arcana-totem-phrase{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 8px;border:1px dashed #8d7150;border-radius:6px;background:#1a1520}
+.arcana-totem-phrase small{color:var(--muted);font-size:11px}
+.arcana-totem-token{display:inline-flex;align-items:center;gap:4px}
+.arcana-totem-token code{color:var(--tone);font:700 12px Georgia,serif}
+.arcana-totem-glyph{--size:26px;filter:drop-shadow(0 0 3px var(--tone))}
+.arcana-totem-glyph.is-text{display:none}
+.arcana-inventory-item>footer{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+.etmos.arcana .arcana-use-totem{border-color:#a07c47;color:#f0cc83;background:#3a2c22}
+.etmos.arcana .arcana-use-totem:hover:not(:disabled){background:#5a4430;border-color:#f0cc83}
+.arcana-inventory-item .arcana-remove{margin-left:auto}
+@container (max-width:530px){.arcana-inventory-grid{grid-template-columns:1fr}}

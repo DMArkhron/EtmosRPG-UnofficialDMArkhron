@@ -11,6 +11,7 @@ Crie personagens com as escolhas iniciais reunidas em uma janela, arraste partí
 ## 🎯 Principais recursos
 
 - 🎨 **Ficha Arcana** — Ficha única de personagem com os glifos das Partículas de ETMOS (Phys, Imu e Ani nos atributos, glifos ao lado de cada partícula do grimório e partículas flutuando no cabeçalho), retrato ampliado, recursos interativos, pesquisa de partículas e anéis de crescimento.
+- 🎒 **Aba Inventário** — Itens criados pelos próprios jogadores para a interpretação, com quantidade, e **Totens de Etmos**: a frase mágica gravada aparece com os glifos das partículas, com usos opcionais e um botão Usar que envia o Totem ao chat.
 - 📝 **Aba Notas** — Diário pessoal do personagem com o editor formatado do Foundry e links arrastados de diários, atores e itens.
 - 🧭 **Gerador de personagens** — Distribuição de atributos e escolhas iniciais de partículas, características de Origem e Habilidades.
 - 📚 **Compêndios organizados** — Funções, Objetos, Características, Complementos por nível, Origens e Habilidades Práticas e Teóricas. Clique para ler a descrição ou arraste o item para a ficha.

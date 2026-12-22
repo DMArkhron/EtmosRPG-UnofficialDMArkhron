@@ -30,6 +30,7 @@ export const SHEET_GLYPHS = {
   caracteristicas: {code: 'UNA', name: 'Sentido',    category: 'Objeto'},
   conceito:        {code: 'IVI', name: 'Pessoa',     category: 'Objeto'},
   marcos:          {code: 'ANU', name: 'Tempo',      category: 'Objeto'},
+  inventario:      {code: 'EXA', name: 'Inanimado',  category: 'Objeto'},
   notas:           {code: 'AZI', name: 'Informação', category: 'Objeto'},
   // Domínio mágico
   complexidade: {code: 'MAG', name: 'Magia', category: 'Característica'},
@@ -52,6 +53,14 @@ export function glyph(code, name = '', category = '') {
 export function sheetGlyph(key) {
   const entry = SHEET_GLYPHS[key];
   return entry ? glyph(entry.code, entry.name, entry.category) : null;
+}
+
+/**
+ * Glifos de uma frase mágica escrita com os códigos das partículas, como "Il Azi" ou "Itivi-Rat".
+ * Aceita espaço, vírgula, ponto e vírgula, ponto, hífen ou "+" como separador.
+ */
+export function phraseGlyphs(phrase) {
+  return String(phrase ?? '').split(/[\s,;.+\-–—]+/).filter(Boolean).slice(0, 12).map(code => glyph(code));
 }
 
 /**
