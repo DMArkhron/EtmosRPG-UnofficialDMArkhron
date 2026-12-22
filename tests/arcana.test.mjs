@@ -16,7 +16,7 @@ globalThis.Item = class {};
 globalThis.CONFIG = {Actor:{},Item:{}};
 globalThis.foundry = {applications:{api:{ApplicationV2:MockApplication,HandlebarsApplicationMixin:Base=>Base},sheets:{ActorSheetV2:MockApplication,ItemSheetV2:MockApplication},apps:{DocumentSheetConfig:{registerSheet:(...args)=>registered.push(args)}}},documents:{Actor:globalThis.Actor,Item:globalThis.Item},utils:{deepClone:structuredClone,escapeHTML:value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}};
 globalThis.fetch = async () => ({ok:true,json:async()=>JSON.parse(await fs.readFile(path.join(root,'glossary.json'),'utf8'))});
-const {EtmosArcanaSheet} = await import('../EtmosRPG-UnofficialDMArkhron/module/etmos.mjs');
+const {EtmosArcanaSheet, EtmosConjuration} = await import('../EtmosRPG-UnofficialDMArkhron/module/etmos.mjs');
 const partials={};globalThis.Handlebars={registerPartial:(name,body)=>{partials[name]=body;}};
 hooks.get('init')();
 // 1.2.0: a Ficha Arcana é a única ficha de ator e é a padrão
@@ -79,5 +79,17 @@ context=await sheet._prepareContext({});
 const manifest=JSON.parse(await fs.readFile(path.join(root,'system.json'),'utf8'));
 assert.equal(manifest.id,'etmos');assert.match(manifest.version,/^1\.\d+\.\d+$/);assert.ok(manifest.styles.includes('styles/arcana.css'));
 for(const file of [...manifest.styles,...manifest.esmodules])await fs.access(path.join(root,file));
+// Conjuração: intenção opcional e runas das partículas no card do chat
+const cast=new EtmosConjuration({actor});cast.close=async()=>{};cast.functionId='a';cast.objectId='c';cast.sequence=['e','d'];
+const before=chat.length;await EtmosConjuration.send.call(cast,{}, {dataset:{}});
+assert.equal(chat.length,before+1,'Spell posts without an intention');
+const card=chat.at(-1).content;
+assert.ok(!card.includes('INTENÇÃO'),'Empty intention is omitted from the card');
+assert.match(card,/etmos-chat-runes/);
+for(const code of ['AL','AYU','LUM']) assert.match(card,new RegExp(`particulas/${code}\\.webp`),code);
+assert.match(card,/etmos-rune-text">ADA</,'Complement without glyph shows its code');
+assert.ok(card.indexOf('etmos-chat-runes')<card.indexOf('etmos-chat-particles'),'Runes appear right below the phrase');
+cast.intention='Proteger a amiga';await EtmosConjuration.send.call(cast,{}, {dataset:{}});assert.match(chat.at(-1).content,/INTENÇÃO<\/small><p>Proteger a amiga/);
+const castContext=await cast._prepareContext({});assert.deepEqual(castContext.runes.map(r=>r.code),['AL','AYU','ADA','LUM']);
 console.log('PASS — sheet registration, inherited actions, attribute/complexity context, resources, fatigue, progression and access checks');
 export {root, actor, sheet, context};

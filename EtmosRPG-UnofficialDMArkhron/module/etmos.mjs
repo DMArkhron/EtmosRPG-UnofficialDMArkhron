@@ -571,6 +571,7 @@ class EtmosConjuration extends HandlebarsApplicationMixin(ApplicationV2) {
     }));
     context.sequence = this.sequence.map((id, index) => ({ item: this.actor.items.get(id), index })).filter(entry => entry.item);
     context.phrase = this._compose();
+    context.runes = context.phrase ? [context.function, context.object, ...context.sequence.map(entry => entry.item)].map(item => ({...glyph(item.system.codigo, item.name), category: item.system.categoria})) : [];
     context.intention = this.intention;
     return context;
   }
@@ -607,8 +608,7 @@ class EtmosConjuration extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
     if (pendingCreator) { ui.notifications.warn('Um Complemento criador precisa vir antes de uma Característica.'); return; }
-    const intention = this.intention.trim();
-    if (!intention) { ui.notifications.warn('Descreva a intenção da magia.'); return; }
+    const intention = this.intention.trim(); // opcional
     const phrase = this._compose();
     const parts = [this._item(this.functionId, 'funcao'), this._item(this.objectId, 'objeto'), ...selected];
     const tokens = parts.map(item => {
@@ -616,10 +616,22 @@ class EtmosConjuration extends HandlebarsApplicationMixin(ApplicationV2) {
       const label = { funcao:'Função', objeto:'Objeto', caracteristica:'Característica', complemento:'Complemento' }[category];
       return `<span class="etmos-chat-token etmos-token-${category}" title="${label}"><span class="etmos-token-mark">${{funcao:'F',objeto:'O',caracteristica:'C',complemento:'+'}[category]}</span><span class="etmos-token-name">${escapeHTML(item.name)}</span><code>${escapeHTML(item.system.codigo)}</code></span>`;
     }).join('');
-    const content = `<div class="etmos-chat"><div class="etmos-chat-heading"><span>✦</span><strong>FRASE MÁGICA</strong></div><p class="etmos-chat-phrase">${escapeHTML(phrase)}</p><div class="etmos-chat-particles">${tokens}</div><div class="etmos-chat-intention"><small>INTENÇÃO</small><p>${escapeHTML(intention).replace(/\n/g, '<br>')}</p></div></div>`;
+    const runes = spellRunes(parts);
+    const intentionBlock = intention ? `<div class="etmos-chat-intention"><small>INTENÇÃO</small><p>${escapeHTML(intention).replace(/\n/g, '<br>')}</p></div>` : '';
+    const content = `<div class="etmos-chat"><div class="etmos-chat-heading"><span>✦</span><strong>FRASE MÁGICA</strong></div><p class="etmos-chat-phrase">${escapeHTML(phrase)}</p>${runes}<div class="etmos-chat-particles">${tokens}</div>${intentionBlock}</div>`;
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({actor:this.actor}), content, flags: { etmos: { conjuration: { phrase, intention, particleIds: parts.map(item => item.id) } } } });
     await this.close();
   }
+}
+
+/** Faixa com os glifos (runas) das partículas de uma frase mágica, na ordem em que foram usadas. */
+function spellRunes(parts) {
+  const runes = parts.map(item => {
+    const g = glyph(item.system.codigo, item.name);
+    const mark = g.src ? `<img src="${g.src}" alt="">` : `<span class="etmos-rune-text">${escapeHTML(g.code)}</span>`;
+    return `<span class="etmos-chat-rune etmos-rune-${escapeHTML(item.system.categoria)}" title="${escapeHTML(g.title)}">${mark}<code>${escapeHTML(g.label)}</code></span>`;
+  }).join('');
+  return `<div class="etmos-chat-runes">${runes}</div>`;
 }
 
 // Each completed development category grants one of the three distinct bonuses for the current level.
