@@ -2,16 +2,18 @@
  * Glifos das Partículas de ETMOS usados na Ficha Arcana.
  *
  * Os glifos são arte do livro ETMOS RPG (Rafa Reis / Editora Balde Galático) e ficam em
- * assets/particulas/<CÓDIGO>.webp. Se um código não tiver arquivo (por exemplo, os
- * Complementos), a ficha mostra o próprio código como texto no lugar do glifo.
+ * assets/particulas/<CÓDIGO>.webp. Se um código não tiver arquivo, a ficha mostra o
+ * próprio código como texto no lugar do glifo.
  */
 
 export const GLYPH_DIR = 'systems/etmos/assets/particulas';
 
-/** Códigos com arquivo em assets/particulas (Funções, Objetos e Características). */
+/** Códigos com arquivo em assets/particulas (Funções, Objetos, Características e Complementos). */
 export const GLYPH_CODES = new Set(('AER AL ALA ALI ALUI AM AN ANI ANU APU AR AS AST AYU AZI BHAS CAND CYSG DUM ELI EM EN EPI ' +
   'ERA ES ET EV EVA EXA GUS HEM HIN IBO IG IL IM IMPE IMU IN INA IR IRO IT IVI KAN KAR LUM MAG MOK MUL MUN NECRO ' +
-  'OCUL OMU OR ORA PHYS QUAN RAT ROC SAG TEN TOX TRIZ TUM TUNI UN UNA VIB YM').split(' '));
+  'OCUL OMU OR ORA PHYS QUAN RAT ROC SAG TEN TOX TRIZ TUM TUNI UN UNA VIB YM ' +
+  // Complementos
+  'AG MUT SAN SIN SAR ITAM MOR MIN NO ADA').split(' '));
 
 /** Qual partícula representa cada elemento da ficha. */
 export const SHEET_GLYPHS = {

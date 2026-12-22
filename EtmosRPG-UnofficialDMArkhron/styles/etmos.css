@@ -308,7 +308,7 @@
 
 /* 1.2.0 — Runas (glifos) das partículas na frase mágica: chat e janela de conjuração.
    Glifos em roxo sobre o fundo claro do card (máscara do PNG pintada de roxo). */
-.etmos-chat-runes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:0 8px 8px;padding:4px 6px 8px;border-bottom:1px dashed #d8c6de}
+.etmos-chat-runes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin:0 8px 8px;padding:2px 6px 9px;border-bottom:1px dashed #d8c6de}
 .etmos-chat-rune{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:34px}
 .etmos-rune-glyph{display:block;width:38px;height:38px;background:#5b2f7a;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .etmos-chat-rune code{padding:0;border:0;background:none;color:#5b2f7a;font:700 11px/1 Georgia,serif;letter-spacing:.03em}

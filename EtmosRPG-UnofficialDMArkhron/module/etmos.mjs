@@ -629,7 +629,7 @@ function spellRunes(parts) {
   const runes = parts.map(item => {
     const g = glyph(item.system.codigo, item.name);
     const mark = g.src ? `<span class="etmos-rune-glyph" style="-webkit-mask-image:url('${g.src}');mask-image:url('${g.src}')"></span>` : `<span class="etmos-rune-text">${escapeHTML(g.code)}</span>`;
-    return `<span class="etmos-chat-rune etmos-rune-${escapeHTML(item.system.categoria)}" title="${escapeHTML(g.title)}">${mark}<code>${escapeHTML(g.label)}</code></span>`;
+    return `<span class="etmos-chat-rune etmos-rune-${escapeHTML(item.system.categoria)}" title="${escapeHTML(g.title)}">${mark}</span>`;
   }).join('');
   return `<div class="etmos-chat-runes">${runes}</div>`;
 }
