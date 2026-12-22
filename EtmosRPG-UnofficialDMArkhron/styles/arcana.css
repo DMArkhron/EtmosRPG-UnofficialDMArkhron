@@ -60,3 +60,82 @@
   .arcana-complexity-title{display:block}.arcana-complexity-title>span{display:block;text-align:left;font-size:10px;margin-top:2px}
   .arcana-complexity-track{margin:0}.arcana-complexity p{grid-column:1/-1;margin:0;text-align:right}
 }
+
+/* =====================================================================
+   1.2.0 — Glifos das Partículas de ETMOS
+   Cada glifo é uma máscara (PNG/WebP transparente do livro) pintada com
+   a cor do elemento (--tone). Sem arquivo, mostra o código como texto.
+   ===================================================================== */
+.arcana-glyph{
+  --size:22px;
+  display:inline-block;flex:none;width:var(--size);height:var(--size);
+  background:var(--tone,var(--gold));
+  -webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  vertical-align:middle;
+}
+.arcana-glyph.is-text{
+  -webkit-mask-image:none;mask-image:none;background:none;width:auto;min-width:var(--size);height:auto;
+  padding:1px 4px;border:1px solid currentColor;border-radius:3px;
+  color:var(--tone,var(--gold));font:700 9px/1.4 Georgia,serif;letter-spacing:.06em;text-align:center;
+}
+
+/* Atributos: o glifo da partícula (Phys, Imu, Ani) é o botão de teste */
+.etmos.arcana .arcana-sigil{flex-direction:column;gap:1px}
+.arcana-sigil-glyph{--size:44px;filter:drop-shadow(0 0 2px var(--tone)) drop-shadow(0 0 7px var(--shade));transition:filter .2s,transform .2s}
+.arcana-sigil:hover .arcana-sigil-glyph{filter:drop-shadow(0 0 9px var(--tone));transform:scale(1.06)}
+.arcana-particle-tag{font:italic 10px/1 Georgia,serif;color:var(--tone);opacity:.85;letter-spacing:.04em}
+.arcana-inline-glyph{--size:13px;--tone:var(--gold);margin:-2px 2px 0 0}
+
+/* Recursos, condições e abas */
+.arcana-title-glyph{--size:22px;filter:drop-shadow(0 0 2px var(--tone))}
+.arcana-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.arcana-tab-glyph{--size:19px;--tone:#a996b6;transition:background .15s}
+.etmos.arcana .arcana-tabs button.active .arcana-tab-glyph,
+.etmos.arcana .arcana-tabs button:hover .arcana-tab-glyph{--tone:var(--gold)}
+.arcana-section-glyph{--size:34px;--tone:var(--gold);opacity:.9}
+
+/* Domínio mágico: glifo de Mag ao fundo */
+.arcana-complexity{position:relative;overflow:hidden}
+.arcana-complexity>*:not(.arcana-complexity-glyph){position:relative}
+.arcana-complexity-glyph{--size:118px;--tone:#d9b678;position:absolute;right:-10px;top:-14px;opacity:.12;pointer-events:none}
+
+/* Grimório: glifo ao lado do código de cada partícula */
+.etmos.arcana .arcana-particle-open{grid-template-columns:26px 42px minmax(0,1fr) 12px;align-items:center}
+.arcana-particle-glyph{--size:24px;filter:drop-shadow(0 0 2px var(--tone))}
+/* Complementos ainda sem glifo: um losango discreto no lugar (o código já aparece ao lado) */
+.arcana-particle-glyph.is-text{font-size:0;border:0;padding:0;opacity:.6}
+.arcana-particle-glyph.is-text::before{content:"◇";font-size:15px}
+
+/* Marcos: glifo da categoria dentro do anel */
+.arcana-ring-glyph{--size:34px;position:absolute!important;inset:0;margin:auto;opacity:.22}
+.arcana-progress-ring strong{z-index:1}
+
+/* Partículas flutuando no cabeçalho */
+.arcana-hero{overflow:hidden}
+.arcana-hero>*:not(.arcana-floating){position:relative;z-index:1}
+.arcana-floating{position:absolute;inset:0;pointer-events:none;z-index:0}
+.arcana-float{
+  position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);
+  background:#e2cff5;opacity:.16;
+  -webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  filter:drop-shadow(0 0 5px #c9a6ec);
+  animation:arcana-drift var(--t) ease-in-out var(--d) infinite alternate;
+}
+@keyframes arcana-drift{
+  0%  {transform:translate(0,0) rotate(-6deg);opacity:.1}
+  50% {opacity:.26}
+  100%{transform:translate(14px,-18px) rotate(8deg);opacity:.12}
+}
+@media (prefers-reduced-motion:reduce){.arcana-float{animation:none}}
+
+/* Aba Notas: editor do Foundry com a paleta da ficha */
+.arcana-notes-editor{border:1px solid #6b5b77;border-radius:7px;background:#181421;min-height:420px;display:flex}
+.arcana-notes-editor prose-mirror{flex:1;min-height:420px;display:flex;flex-direction:column;color:var(--ink);font:14px/1.6 system-ui,sans-serif}
+.arcana-notes-editor prose-mirror .editor-content{padding:12px 16px;flex:1}
+.arcana-notes-editor prose-mirror .editor-content :is(h1,h2,h3,h4){color:#f7dfae!important;font-family:Georgia,serif;border:0}
+.arcana-notes-editor prose-mirror a.content-link{background:#2c2338;border-color:#6b5b77;color:var(--gold)}
+.arcana-notes-editor prose-mirror .editor-menu{background:#251f30;border-bottom:1px solid #4b4056}
+
+/* Telas estreitas */
+@container (max-width:750px){.arcana-sigil-glyph{--size:34px}}
+@container (max-width:530px){.arcana-sigil-glyph{--size:30px}.arcana-particle-tag{display:none}.arcana-tab-glyph{--size:16px}}

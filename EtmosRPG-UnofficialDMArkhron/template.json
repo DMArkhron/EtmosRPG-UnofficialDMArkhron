@@ -30,6 +30,7 @@
         "fadiga": 0,
         "reacao": true,
         "notas": "",
+        "anotacoes": "",
         "marcos": {
           "fisico": {
             "marcos": 0,

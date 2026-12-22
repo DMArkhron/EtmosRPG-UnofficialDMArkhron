@@ -10,7 +10,8 @@ Crie personagens com as escolhas iniciais reunidas em uma janela, arraste partí
 
 ## 🎯 Principais recursos
 
-- 🎨 **Duas fichas de personagem** — Ficha clássica e Ficha Arcana, com símbolos SVG, retrato ampliado, recursos interativos, pesquisa de partículas e anéis de crescimento. Ambas usam os mesmos dados.
+- 🎨 **Ficha Arcana** — Ficha única de personagem com os glifos das Partículas de ETMOS (Phys, Imu e Ani nos atributos, glifos ao lado de cada partícula do grimório e partículas flutuando no cabeçalho), retrato ampliado, recursos interativos, pesquisa de partículas e anéis de crescimento.
+- 📝 **Aba Notas** — Diário pessoal do personagem com o editor formatado do Foundry e links arrastados de diários, atores e itens.
 - 🧭 **Gerador de personagens** — Distribuição de atributos e escolhas iniciais de partículas, características de Origem e Habilidades.
 - 📚 **Compêndios organizados** — Funções, Objetos, Características, Complementos por nível, Origens e Habilidades Práticas e Teóricas. Clique para ler a descrição ou arraste o item para a ficha.
 - ✨ **Construtor de Frases Mágicas** — Selecione uma Função, um Objeto e as demais partículas conhecidas; descreva a intenção e envie a frase ao chat. A Complexidade do efeito é definida pela mesa.
@@ -24,7 +25,7 @@ Crie personagens com as escolhas iniciais reunidas em uma janela, arraste partí
 | **Requisito** | **Versão** |
 | --- | --- |
 | Foundry VTT | V13 ou V14 Stable, com alvo no Build 367 |
-| ETMOS para Foundry | 1.1.4 |
+| ETMOS para Foundry | 1.2.0 |
 | Material de referência | ETMOS RPG, de Rafa Reis e Editora Balde Galático |
 
 O pacote funciona como **sistema de jogo próprio** do Foundry e não exige outro sistema instalado. A estrutura foi validada por testes isolados; o funcionamento completo ainda precisa ser confirmado em uma instalação real das duas versões.
@@ -44,7 +45,7 @@ O pacote funciona como **sistema de jogo próprio** do Foundry e não exige outr
 
 ## 🎮 Primeiros passos
 
-- Para experimentar a Ficha Arcana, abra a configuração de ficha de um ator (menu de cabeçalho do Foundry), selecione **Ficha ETMOS · Arcana** e confirme. A ficha clássica permanece disponível.
+- Todo personagem e criatura abre na **Ficha Arcana**. A ficha clássica foi removida na versão 1.2.0; atores que a usavam passam a abrir a Arcana sem perder dados.
 - No diretório de Atores, mestres e jogadores podem clicar em **Gerar personagem ETMOS** para fazer as escolhas do nível 1. Para criar a ficha, jogadores precisam da permissão Criar Atores do Foundry; cada ficha criada por um jogador pertence a ele.
 - Consulte os compêndios de partículas, Origens e Habilidades; clique em um item para ler sua descrição ou arraste-o para uma ficha existente.
 - Na ficha, abra **Grimório → Conjurar**, monte a frase com partículas conhecidas e envie sua intenção ao chat.
@@ -70,6 +71,8 @@ Abra uma [**Issue**](https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/i
 **Implementação não oficial para Foundry VTT desenvolvida por DM Arkhron.**
 
 **ETMOS RPG é uma obra de Rafa Reis e da Editora Balde Galático.** Todos os direitos sobre a obra original, seus textos, regras, arte e materiais relacionados permanecem com seus titulares. Este projeto não é afiliado, endossado nem publicado oficialmente por Rafa Reis ou pela Editora Balde Galático. Materiais de terceiros conservam seus próprios direitos.
+
+**Os glifos das Partículas** (pasta `assets/particulas`) são arte do livro ETMOS RPG, de Rafa Reis e da Editora Balde Galático, usados aqui em um projeto gratuito e sem fins lucrativos feito por fãs. Se os titulares pedirem a remoção, basta apagar essa pasta e esvaziar a lista `GLYPH_CODES` em `module/glyphs.mjs`: a ficha passa a mostrar os códigos das partículas no lugar dos glifos.
 
 - Rafa Reis
 

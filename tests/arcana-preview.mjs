@@ -9,7 +9,7 @@ const require=createRequire(import.meta.url);
 const Handlebars=require(process.env.ETMOS_HANDLEBARS || 'handlebars');
 const {chromium}=require('playwright');
 const template=Handlebars.compile(await fs.readFile(path.join(root,'templates/actor-arcana.hbs'),'utf8'));
-const classic=Handlebars.compile(await fs.readFile(path.join(root,'templates/actor.hbs'),'utf8'));
+const {GLYPH_PARTIAL}=await import(path.join(root,'module/glyphs.mjs'));Handlebars.registerPartial('etmosGlyph',GLYPH_PARTIAL);
 const output=process.argv[2] || '/tmp/etmos-arcana-preview';
 await fs.mkdir(output,{recursive:true});
 const demoPortrait=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 230"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#5c486c"/><stop offset="1" stop-color="#171421"/></linearGradient></defs><rect width="160" height="230" fill="url(#g)"/><g stroke="#d8b778" fill="none" opacity=".5"><circle cx="80" cy="72" r="59"/><circle cx="80" cy="72" r="50" stroke-dasharray="1 4"/><path d="M80 13 132 102H28Z"/></g><path fill="#282335" stroke="#bf9d79" d="M12 224Q18 165 50 144l5-37Q35 72 55 38q25-29 50 0 20 34 0 69l5 37q32 21 38 80Z"/><path fill="#d6bbad" d="M56 67Q80 43 104 67l-2 29q-3 23-22 32-19-9-22-32Z"/><path fill="#32273c" d="M47 69q0-43 33-40 34-3 33 40L93 52 85 86 67 52Z"/><path fill="none" stroke="#6e5168" stroke-width="2" d="M62 88h10m16 0h10m-23 20h10"/><path fill="#46334f" stroke="#b9966a" d="m49 143 31 21 31-21 20 81H29Z"/><path fill="#b9966a" d="m80 160 8 14-8 14-8-14Z"/></svg>`;
@@ -48,8 +48,9 @@ try {
   await page.locator('[data-tab="caracteristicas"]').click();await page.locator('[data-subtab="teorica"]').click();assert.equal(await page.locator('[data-etmos-subpanel="teorica"]').isVisible(),true);await page.screenshot({path:path.join(output,'arcana-habilidades.png')});
   await page.locator('[data-tab="marcos"]').click();assert.equal(await page.locator('.arcana-milestone:visible').count(),3);await page.screenshot({path:path.join(output,'arcana-marcos.png')});
   await page.locator('[data-tab="conceito"]').click();assert.equal(await page.locator('.arcana-concept-grid textarea:visible').count(),6);
+  await page.locator('[data-tab="notas"]').click();assert.equal(await page.locator('[data-etmos-panel="notas"]').isVisible(),true);assert.equal(await page.locator('prose-mirror[name="system.anotacoes"]').count(),1);await page.screenshot({path:path.join(output,'arcana-notas.png')});
+  assert.ok(await page.locator('.arcana-attribute .arcana-sigil-glyph').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).maskImage.includes('particulas/'))),'Attribute glyphs load from assets/particulas');
   await page.locator('[data-tab="ficha"]').click();await page.setViewportSize({width:500,height:850});await page.screenshot({path:path.join(output,'arcana-compacta.png')});
   assert.ok(await page.locator('.arcana').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal overflow at 500px');
-  html=wrap(classic(context),'etmos-sheet');await page.reload();const classicNames=await page.locator('[name]').evaluateAll(nodes=>nodes.map(n=>n.name).filter(Boolean).sort());assert.deepEqual(newNames,classicNames,'Both sheets edit the same actor fields');
-  assert.deepEqual(errors,[]);console.log('PASS — Handlebars render, normalized search, tabs, field parity, compact layout, screenshots');
+  assert.deepEqual(errors,[]);console.log('PASS — Handlebars render, normalized search, tabs, glyphs, notes tab, compact layout, screenshots');
 }finally{await browser.close();}

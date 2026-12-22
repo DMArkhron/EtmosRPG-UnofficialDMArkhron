@@ -2,6 +2,7 @@ import {bindChatParticles} from './chat-particles.mjs';
 import {canCreateEtmosCharacter, mountEtmosGeneratorButton} from './generator-access.mjs';
 import {SKILL_TYPES, ORIGIN_WORLDS, skillKind, choicesWith} from './data-choices.mjs';
 import {generatorGrant, generatorSpecializations, updateGeneratorBenefits} from './generator-benefits.mjs';
+import {glyph, sheetGlyph, floatingGlyphs, GLYPH_PARTIAL} from './glyphs.mjs';
 
 const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
   .then(response => response.ok ? response.json() : {})
@@ -73,12 +74,35 @@ class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.she
   }
 }
 
-class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
-  static DEFAULT_OPTIONS = { tag: 'form', classes: ['etmos-sheet'], position: { width: 760, height: 760 }, window: { resizable: true }, form: { handler: EtmosSheet.submit, submitOnChange: true }, dragDrop: [{ dragSelector: null, dropSelector: '.etmos' }], actions: { editItem: EtmosSheet.editItem, roll: EtmosSheet.roll, remove: EtmosSheet.remove, viewImage: EtmosSheet.viewImage, cast: EtmosSheet.cast, switchEtmosTab: EtmosSheet.switchEtmosTab, switchEtmosSubtab: EtmosSheet.switchEtmosSubtab, shareOrigin: EtmosSheet.shareOrigin, shareSkill: EtmosSheet.shareSkill, saveOrigin: EtmosSheet.saveOrigin, levelUp: EtmosSheet.levelUp, toggleMilestone: EtmosSheet.toggleMilestone, claimBonus: EtmosSheet.claimBonus } };
-  static PARTS = { body: { template: 'systems/etmos/templates/actor.hbs' } };
+/**
+ * Ficha de personagem ETMOS (Ficha Arcana). Desde a 1.2.0 é a única ficha de ator do sistema:
+ * a antiga ficha clássica foi removida e sua lógica (testes, conjuração, limites, marcos e
+ * nível) foi incorporada aqui.
+ */
+class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  static DEFAULT_OPTIONS = {
+    tag: 'form', classes: ['etmos-sheet', 'etmos-arcana-window'], position: {width: 880, height: 850}, window: {resizable: true},
+    form: {handler: EtmosArcanaSheet.submit, submitOnChange: true},
+    dragDrop: [{dragSelector: null, dropSelector: '.etmos'}],
+    actions: {
+      editItem: EtmosArcanaSheet.editItem, roll: EtmosArcanaSheet.roll, remove: EtmosArcanaSheet.remove,
+      viewImage: EtmosArcanaSheet.viewImage, cast: EtmosArcanaSheet.cast,
+      switchEtmosTab: EtmosArcanaSheet.switchEtmosTab, switchEtmosSubtab: EtmosArcanaSheet.switchEtmosSubtab,
+      shareOrigin: EtmosArcanaSheet.shareOrigin, shareSkill: EtmosArcanaSheet.shareSkill, saveOrigin: EtmosArcanaSheet.saveOrigin,
+      levelUp: EtmosArcanaSheet.levelUp, toggleMilestone: EtmosArcanaSheet.toggleMilestone, claimBonus: EtmosArcanaSheet.claimBonus,
+      arcanaResource: EtmosArcanaSheet.adjustResource
+    }
+  };
+  /** scrollable: mantém a posição de rolagem quando a ficha é redesenhada após salvar. */
+  static PARTS = {body: {template: 'systems/etmos/templates/actor-arcana.hbs', scrollable: ['']}};
+  static TABS = ['ficha', 'caracteristicas', 'conceito', 'marcos', 'notas'];
   activeTab = 'ficha';
   activeSubtab = 'origem';
+  particleFilter = '';
+  openResourceSettings = new Set();
+  resourceQueue = Promise.resolve();
   get title() { return this.document.name; }
+
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.actor = this.document;
@@ -86,12 +110,14 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     system.estresse.max = resourceLimit(system.estresse, 4 + Number(system.atributos.alma || 0) + (originBonus(this.document, 'Espírito Forte') ? 2 : 0));
     system.ferimentos.max = resourceLimit(system.ferimentos, 4 + Math.floor(Number(system.atributos.corpo || 0) / 2) + (originBonus(this.document, 'Atleta') ? 1 : 0));
     for (const resource of [system.estresse, system.ferimentos]) { resource.isAuto = resource.mode !== "manual"; resource.isManual = resource.mode === "manual"; }
+    system.anotacoes ??= '';
     context.system = system;
     context.editable = this.isEditable;
     context.fichaActive = this.activeTab === 'ficha';
     context.featuresActive = this.activeTab === 'caracteristicas';
     context.milestonesActive = this.activeTab === 'marcos';
     context.conceptActive = this.activeTab === 'conceito';
+    context.notesActive = this.activeTab === 'notas';
     context.nextLevel = Math.min(6, Number(system.nivel || 1) + 1);
     context.canLevelUp = Number(system.nivel || 1) < 6 && ['fisico','mental','emocional'].every(key => Boolean(system.marcos?.[key]?.bonus) && Math.min(5,Math.max(Number(system.marcos?.[key]?.marcos || 0),Number(system.marcos?.[key]?.pontos || 0))) >= 5);
     context.originActive = this.activeSubtab === 'origem';
@@ -102,20 +128,45 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.complexitySteps = [{label:'Trivial',min:0,requirement:'Sempre'},{label:'Regular',min:0,requirement:'Sempre'},{label:'Difícil',min:2,requirement:'Mente 2'},{label:'Complexa',min:4,requirement:'Mente 4'},{label:'Milagre',min:6,requirement:'Mente 6'}].map(step => ({...step,unlocked:mind >= step.min}));
     context.fatigue = fatigueState(system.estresse.value, system.estresse.max);
     context.conceptFields = [['valores','Valores','O que é importante para o personagem?'],['comportamentos','Comportamentos','Como costuma agir?'],['futuro','Futuro','Quais são seus planos?'],['importancia','Pontos de Importância','Pessoas, lugares e causas'],['aparencia','Aparência','Como é visto?'],['historia','História/Background','De onde vem?']].map(([key,label,hint]) => ({key,label,hint,value:system.conceito?.[key] ?? ''}));
-    context.attributes = ['corpo','mente','alma'].map(key => ({key,label:key[0].toUpperCase()+key.slice(1),value:system.atributos[key],hint:{corpo:'Resistência e Ferimentos',mente:'Intelecto e Complexidade',alma:'Estresse e influência'}[key]}));
+    context.attributes = ['corpo','mente','alma'].map(key => ({key,label:key[0].toUpperCase()+key.slice(1),value:system.atributos[key],glyph:sheetGlyph(key),hint:{corpo:'Resistência e Ferimentos',mente:'Intelecto e Complexidade',alma:'Estresse e influência'}[key]}));
     context.milestones = ['fisico','mental','emocional'].map(key => {
       const record=system.marcos?.[key] || {};
       const count=Math.min(5,Math.max(Number(record.marcos || 0),Number(record.pontos || 0)));
-      return {key,label:{fisico:'Físico',mental:'Mental',emocional:'Emocional'}[key],count,boxes:Array.from({length:5},(_,index)=>({index,number:index+1,checked:index<count,locked:index>count})),notas:record.notas ?? '',bonus:ETMOS_PROGRESS[Number(system.nivel || 1)]?.find(plan=>plan.id===record.bonus)?.label ?? record.bonus ?? '',ready:count===5 && !record.bonus};
+      return {key,label:{fisico:'Físico',mental:'Mental',emocional:'Emocional'}[key],count,angle:count*72,glyph:sheetGlyph(key),boxes:Array.from({length:5},(_,index)=>({index,number:index+1,checked:index<count,locked:index>count})),notas:record.notas ?? '',bonus:ETMOS_PROGRESS[Number(system.nivel || 1)]?.find(plan=>plan.id===record.bonus)?.label ?? record.bonus ?? '',ready:count===5 && !record.bonus};
     });
     context.origins = this.document.items.filter(item => item.type === 'origem');
     context.skills = this.document.items.filter(item => item.type === 'habilidade');
     context.practicalSkills = context.skills.filter(item => skillKind(item.system.tipo) === 'pratica');
     context.theoreticalSkills = context.skills.filter(item => skillKind(item.system.tipo) === 'teorica');
-    context.groups = ['funcao','objeto','caracteristica','complemento'].map(key => ({ key, label: {funcao:'Funções',objeto:'Objetos',caracteristica:'Características',complemento:'Complementos'}[key], items: this.document.items.filter(i => i.type === 'particula' && i.system.categoria === key) }));
+    const particles = this.document.items.filter(i => i.type === 'particula');
+    context.groups = ['funcao','objeto','caracteristica','complemento'].map(key => ({
+      key, label: LABELS[key],
+      items: particles.filter(i => i.system.categoria === key).map(item => ({id:item.id, name:item.name, system:item.system, glyph:glyph(item.system.codigo, item.name)}))
+    }));
+
+    // Apresentação da Ficha Arcana
+    context.arcanaResources = ['estresse','ferimentos'].map(key => {
+      const resource = system[key];
+      const value = Math.max(0, Number(resource.value) || 0);
+      const maximum = Math.max(0, Number(resource.max) || 0);
+      return {...resource, key, value, maximum, label: key === 'estresse' ? 'Estresse' : 'Ferimentos', glyph:sheetGlyph(key),
+        excess: Math.max(0, value - maximum),
+        pips: Array.from({length: Math.min(20, Math.floor(maximum))}, (_, i) => ({number:i+1, marked:i<value})),
+        truncated: maximum>20, settingsOpen:this.openResourceSettings.has(key),
+        formula:key==='estresse'?'4 + Alma + bônus de Origem':'4 + ⌊Corpo ÷ 2⌋ + bônus de Origem'};
+    });
+    context.glyphs = Object.fromEntries(['empenho','fadiga','reacao','ficha','caracteristicas','conceito','marcos','notas','complexidade'].map(key => [key, sheetGlyph(key)]));
+    context.floating = floatingGlyphs(particles.map(item => item.system.codigo));
+    context.particleCount = particles.length;
+    context.totalMilestones = context.milestones.reduce((sum, group) => sum + group.count, 0);
+    context.particleFilter = this.particleFilter;
+    context.fatigueTone = context.fatigue.excess>=9?'critical':context.fatigue.excess>=5?'warning':'normal';
+    context.enrichedNotes = await enrichNotes(system.anotacoes, this.document);
     return context;
   }
+
   static async submit(event, form, formData) {
+    if (!this.isEditable) return;
     const changes = foundry.utils.expandObject(formData.object);
     const current = this.document.system;
     if (changes.system?.nivel !== undefined) {
@@ -135,10 +186,13 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     changes.system.fadiga = fatigueState(changes.system.estresse.value ?? current.estresse.value, changes.system.estresse.max).excess;
     await this.document.update(changes);
   }
+
   _onRender(context, options) {
     super._onRender(context, options);
-    const root = this.element;
-    const refresh = () => {
+    // Os ouvintes vão na raiz da parte (.arcana), que é recriada a cada redesenho; assim não se acumulam.
+    const root = this.element.querySelector('.arcana');
+    if (!root) return;
+    const refreshFatigue = () => {
       const value = root.querySelector('[name="system.estresse.value"]')?.value ?? this.document.system.estresse.value;
       const soul = Number(root.querySelector('[name="system.atributos.alma"]')?.value ?? this.document.system.atributos.alma);
       const mode = root.querySelector('[name="system.estresse.mode"]')?.value ?? this.document.system.estresse.mode;
@@ -151,15 +205,44 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       card.querySelector('[data-fatigue-label]').textContent = fatigue.label;
       card.querySelector('[data-fatigue-description]').textContent = fatigue.description;
       card.querySelector('[data-fatigue-excess]').textContent = fatigue.excess;
-      const maximumLabel = root.querySelector('.etmos-resource-stress .etmos-resource-head strong');
-      if (maximumLabel) maximumLabel.textContent = `${value || 0} / ${maximum}`;
     };
-    root.addEventListener('input',refresh); root.addEventListener('change',refresh);
-    root.querySelector('.etmos-portrait')?.addEventListener('contextmenu',event=>{
+    root.addEventListener('input', refreshFatigue);
+    root.addEventListener('change', refreshFatigue);
+    root.querySelector('.etmos-portrait')?.addEventListener('contextmenu', event => {
       event.preventDefault();
-      if (this.isEditable) EtmosSheet.changeImage.call(this,event,event.currentTarget);
+      if (this.isEditable) EtmosArcanaSheet.changeImage.call(this, event, event.currentTarget);
     });
+
+    const search = root.querySelector('[data-arcana-filter]');
+    const filter = () => {
+      const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('pt-BR').trim();
+      const query = normalize(search?.value);
+      let found = 0;
+      for (const group of root.querySelectorAll('[data-arcana-group]')) {
+        let matches = 0;
+        for (const item of group.querySelectorAll('[data-arcana-particle]')) {
+          item.hidden = Boolean(query) && !normalize(item.dataset.arcanaParticle).includes(query);
+          if (!item.hidden) matches++;
+        }
+        found += matches;
+        group.hidden = Boolean(query) && matches===0;
+      }
+      root.querySelector('[data-arcana-no-results]').hidden = !query || found>0;
+    };
+    search?.addEventListener('input', event => {event.stopPropagation(); this.particleFilter = search.value; filter();});
+    search?.addEventListener('change', event => event.stopPropagation());
+    filter();
+    for (const details of root.querySelectorAll('[data-arcana-settings]')) {
+      details.addEventListener('toggle', () => {
+        if (details.open) this.openResourceSettings.add(details.dataset.arcanaSettings);
+        else this.openResourceSettings.delete(details.dataset.arcanaSettings);
+      });
+    }
+    if (!this.isEditable) {
+      for (const input of root.querySelectorAll('input[name],select[name],textarea[name],.etmos-origin-choice input,[data-action="arcanaResource"],[data-action="remove"],[data-action="toggleMilestone"],[data-action="claimBonus"],[data-action="levelUp"],[data-action="saveOrigin"]')) input.disabled = true;
+    }
   }
+
   async _preClose(options) {
     if (this.isEditable && this.element?.isConnected) await this.submit();
     return super._preClose(options);
@@ -171,7 +254,7 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static cast(event, button) { new EtmosConjuration({ actor: this.document }).render(true); }
   static async switchEtmosTab(event, button) {
     const tab = button.dataset.tab;
-    if (!['ficha', 'caracteristicas', 'conceito', 'marcos'].includes(tab) || tab === this.activeTab) return;
+    if (!EtmosArcanaSheet.TABS.includes(tab) || tab === this.activeTab) return;
     this.activeTab = tab;
     const root = this.element;
     for (const section of root.querySelectorAll('[data-etmos-panel]')) section.hidden = section.dataset.etmosPanel !== tab;
@@ -253,81 +336,6 @@ class EtmosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.document.deleteEmbeddedDocuments('Item', [button.dataset.id]);
   }
 
-}
-
-/** Alternative presentation of the same actor data; all rolls and advancement use EtmosSheet. */
-class EtmosArcanaSheet extends EtmosSheet {
-  static DEFAULT_OPTIONS = {
-    ...EtmosSheet.DEFAULT_OPTIONS,
-    classes: ['etmos-arcana-window'], position: {width: 880, height: 850},
-    form: {handler: EtmosArcanaSheet.submit, submitOnChange: true},
-    actions: {...EtmosSheet.DEFAULT_OPTIONS.actions, arcanaResource: EtmosArcanaSheet.adjustResource}
-  };
-  static PARTS = {body: {template: 'systems/etmos/templates/actor-arcana.hbs'}};
-  particleFilter = '';
-  openResourceSettings = new Set();
-  resourceQueue = Promise.resolve();
-
-  async _prepareContext(options) {
-    const context = await super._prepareContext(options);
-    const s = context.system;
-    context.arcanaResources = ['estresse','ferimentos'].map(key => {
-      const resource = s[key];
-      const value = Math.max(0, Number(resource.value) || 0);
-      const maximum = Math.max(0, Number(resource.max) || 0);
-      return {...resource, key, value, maximum, label: key === 'estresse' ? 'Estresse' : 'Ferimentos',
-        excess: Math.max(0, value - maximum),
-        pips: Array.from({length: Math.min(20, Math.floor(maximum))}, (_, i) => ({number:i+1, marked:i<value})),
-        truncated: maximum>20, settingsOpen:this.openResourceSettings.has(key),
-        formula:key==='estresse'?'4 + Alma + bônus de Origem':'4 + ⌊Corpo ÷ 2⌋ + bônus de Origem'};
-    });
-    context.particleCount = context.groups.reduce((sum, group) => sum + group.items.length, 0);
-    context.totalMilestones = context.milestones.reduce((sum, group) => sum + group.count, 0);
-    context.particleFilter = this.particleFilter;
-    context.fatigueTone = context.fatigue.excess>=9?'critical':context.fatigue.excess>=5?'warning':'normal';
-    context.milestones = context.milestones.map(m => ({...m, angle:m.count*72}));
-    return context;
-  }
-
-  static async submit(event, form, formData) {
-    if (!this.isEditable) return;
-    return EtmosSheet.submit.call(this, event, form, formData);
-  }
-
-  _onRender(context, options) {
-    super._onRender(context, options);
-    const root = this.element.querySelector('.arcana');
-    if (!root) return;
-    const search = root.querySelector('[data-arcana-filter]');
-    const filter = () => {
-      const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('pt-BR').trim();
-      const query = normalize(search?.value);
-      let found = 0;
-      for (const group of root.querySelectorAll('[data-arcana-group]')) {
-        let matches = 0;
-        for (const item of group.querySelectorAll('[data-arcana-particle]')) {
-          item.hidden = Boolean(query) && !normalize(item.dataset.arcanaParticle).includes(query);
-          if (!item.hidden) matches++;
-        }
-        found += matches;
-        group.hidden = Boolean(query) && matches===0;
-      }
-      root.querySelector('[data-arcana-no-results]').hidden = !query || found>0;
-    };
-    search?.addEventListener('input', event => {event.stopPropagation(); this.particleFilter = search.value; filter();});
-    search?.addEventListener('change', event => event.stopPropagation());
-    filter();
-    for (const details of root.querySelectorAll('[data-arcana-settings]')) {
-      details.addEventListener('toggle', () => {
-        if (details.open) this.openResourceSettings.add(details.dataset.arcanaSettings);
-        else this.openResourceSettings.delete(details.dataset.arcanaSettings);
-      });
-    }
-    if (!this.isEditable) {
-      for (const input of root.querySelectorAll('input[name],select[name],textarea[name],.etmos-origin-choice input,[data-action="arcanaResource"],[data-action="remove"],[data-action="toggleMilestone"],[data-action="claimBonus"],[data-action="levelUp"],[data-action="saveOrigin"]')) input.disabled = true;
-    }
-  }
-
   static adjustResource(event, button) {
     if (!this.isEditable) return;
     const key = button.dataset.resource;
@@ -348,6 +356,13 @@ class EtmosArcanaSheet extends EtmosSheet {
     });
     return this.resourceQueue;
   }
+}
+
+/** Converte as anotações (HTML do editor) em HTML enriquecido, com links de documentos. */
+async function enrichNotes(html, actor) {
+  const TextEditor = foundry.applications?.ux?.TextEditor?.implementation;
+  if (!TextEditor?.enrichHTML) return html ?? '';
+  return TextEditor.enrichHTML(html ?? '', {secrets: actor.isOwner, relativeTo: actor});
 }
 
 const LABELS = { funcao:'Funções', objeto:'Objetos', caracteristica:'Características', complemento:'Complementos' };
@@ -794,8 +809,8 @@ Hooks.on('renderChatMessageHTML', (message, html) => bindChatParticles(message, 
 Hooks.once('init', () => {
   CONFIG.Item.documentClass = EtmosItem;
   CONFIG.Actor.documentClass = EtmosActor;
-  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor, 'etmos', EtmosSheet, {types:['personagem','criatura'], makeDefault:true, label:'Ficha ETMOS'});
-  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor, 'etmos', EtmosArcanaSheet, {types:['personagem','criatura'], makeDefault:false, label:'Ficha ETMOS · Arcana'});
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor, 'etmos', EtmosArcanaSheet, {types:['personagem','criatura'], makeDefault:true, label:'Ficha ETMOS · Arcana'});
+  Handlebars.registerPartial('etmosGlyph', GLYPH_PARTIAL);
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Item, 'etmos', EtmosItemSheet, {types:['particula','habilidade','origem','equipamento'], makeDefault:true, label:'Item ETMOS'});
 });
 

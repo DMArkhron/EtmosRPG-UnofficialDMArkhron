@@ -10,7 +10,8 @@ Create characters with their starting choices gathered in one window, drag parti
 
 ## 🎯 Key features
 
-- 🎨 **Two character sheets** — Classic and Arcana, with original SVG symbols, an enlarged portrait, interactive resource markers, particle search, and growth rings. Both share the same actor data.
+- 🎨 **Arcana sheet** — A single character sheet featuring the ETMOS Particle glyphs (Phys, Imu and Ani on the attributes, a glyph beside each grimoire particle and particles drifting in the header), an enlarged portrait, interactive resource markers, particle search, and growth rings.
+- 📝 **Notes tab** — A personal journal with Foundry's rich-text editor and links dragged from journals, actors and items.
 - 🧭 **Character generator** — Attribute allocation and starting choices for particles, Origin traits, and Abilities.
 - 📚 **Organized compendiums** — Functions, Objects, Characteristics, Complements by level, Origins, and Practical and Theoretical Abilities. Click an item to read its description or drag it onto a sheet.
 - ✨ **Magical Phrase builder** — Select a Function, an Object, and other known particles; describe your intent and send the phrase to chat. The effect’s Complexity is determined by the table.
@@ -24,7 +25,7 @@ Create characters with their starting choices gathered in one window, drag parti
 | **Requirement** | **Version** |
 | --- | --- |
 | Foundry VTT | V13 or V14 Stable, targeting Build 367 |
-| ETMOS for Foundry | 1.1.4 |
+| ETMOS for Foundry | 1.2.0 |
 | Reference material | ETMOS RPG, by Rafa Reis and Editora Balde Galático |
 
 This package is a **standalone Foundry game system** and does not require another system to be installed. Its structure has been validated through isolated tests; full functionality still needs to be confirmed in actual installations of both Foundry versions.
@@ -46,7 +47,7 @@ https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/releases/latest/downlo
 
 ## 🎮 Getting started
 
-- To try the Arcana sheet, open an actor's sheet configuration from the Foundry window header, select **Ficha ETMOS · Arcana**, and confirm. The classic sheet remains available.
+- Every character and creature opens in the **Arcana sheet**. The classic sheet was removed in 1.2.0; actors that used it now open the Arcana sheet with their data intact.
 The interface labels below are shown in Portuguese in the system.
 
 - In the Actors directory, GMs and players can click **Gerar personagem ETMOS** (Generate ETMOS Character) to make level 1 choices. Players need Foundry's Create Actors permission to create a sheet, and each sheet they create belongs to them.
@@ -76,3 +77,5 @@ Open an [**Issue**](https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/is
 
 - [Rafa Reis](https://linktr.ee/atavolaproducoes)
 - [Editora Balde Galático](https://baldegalactico.com.br/jogo/etmos/)
+
+**The Particle glyphs** (folder `assets/particulas`) are artwork from the ETMOS RPG book by Rafa Reis and Editora Balde Galático, used here in a free, non-commercial fan project. If the rights holders ask for removal, delete that folder and empty the `GLYPH_CODES` list in `module/glyphs.mjs`: the sheet will show the particle codes instead of the glyphs.

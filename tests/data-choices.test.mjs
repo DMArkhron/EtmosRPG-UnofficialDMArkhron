@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, existsSync} from 'node:fs';
 import {SKILL_TYPES, ORIGIN_WORLDS, skillKind, choicesWith} from '../EtmosRPG-UnofficialDMArkhron/module/data-choices.mjs';
 
 const read = path => readFileSync(new URL(`../EtmosRPG-UnofficialDMArkhron/${path}`, import.meta.url), 'utf8');
@@ -24,10 +24,11 @@ for (const label of arcana.match(/<label\b[\s\S]*?<\/label>/g) ?? []) {
   assert.ok(!label.includes('data-action="arcanaResource"'), `label envolve botão de contador: ${label.slice(0, 80)}`);
 }
 
-// Ficha clássica: botões de remover só aparecem para quem pode editar.
-const classic = read('templates/actor.hbs').replace(/\{\{#if @root\.editable\}\}[\s\S]*?\{\{\/if\}\}/g, '');
-assert.ok(!classic.includes('data-action="remove"'), 'botão remover fora do bloco editable na ficha clássica');
-assert.ok(!classic.includes('data-action="saveOrigin"'), 'botão salvar fora do bloco editable na ficha clássica');
+// Ficha Arcana: botões de remover só aparecem para quem pode editar.
+const outsideEditable = arcana.replace(/\{\{#if @root\.editable\}\}[\s\S]*?\{\{\/if\}\}/g, '');
+assert.ok(!outsideEditable.includes('data-action="remove"'), 'botão remover fora do bloco editable na Ficha Arcana');
+// A ficha clássica foi removida na 1.2.0.
+assert.ok(!existsSync(new URL('../EtmosRPG-UnofficialDMArkhron/templates/actor.hbs', import.meta.url)), 'ficha clássica ainda presente');
 
 // Ficha de item: tipo e procedência são selects, não texto livre.
 const item = read('templates/item.hbs');
