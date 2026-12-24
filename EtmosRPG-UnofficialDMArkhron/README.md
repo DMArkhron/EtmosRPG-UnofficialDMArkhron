@@ -73,3 +73,11 @@ Abra uma [**Issue**](https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/i
 **ETMOS RPG é uma obra de Rafa Reis e da Editora Balde Galático.** Todos os direitos sobre a obra original, seus textos, regras, arte e materiais relacionados permanecem com seus titulares. Este projeto não é afiliado, endossado nem publicado oficialmente por Rafa Reis ou pela Editora Balde Galático. Materiais de terceiros conservam seus próprios direitos.
 
 **Os glifos das Partículas** (pasta `assets/particulas`) são arte do livro ETMOS RPG, de Rafa Reis e da Editora Balde Galático, usados aqui em um projeto gratuito e sem fins lucrativos feito por fãs. Se os titulares pedirem a remoção, basta apagar essa pasta e esvaziar a lista `GLYPH_CODES` em `module/glyphs.mjs`: a ficha passa a mostrar os códigos das partículas no lugar dos glifos.
+
+## Licença
+
+[Licença Arkhron de uso e distribuição gratuita v1.0](../LICENSE.md)
+
+Uso em mesas pagas e comissionadas é permitido. A venda de cópias e a cobrança pelo acesso ao módulo ou sistema exigem autorização. Os termos se aplicam aos materiais autorais de DM Arkhron. As licenças de terceiros e os termos das versões já distribuídas continuam aplicáveis. Neste repositório, a licença abrange apenas o código original de implementação cujos direitos pertencem a DM Arkhron. Conteúdo do jogo, compêndios, fontes, marcas e materiais regidos por outras licenças ficam fora deste escopo.
+
+[Português (Brasil)](../LICENSE.md) · [English](../LICENSES/Arkhron.en.md) · [Español](../LICENSES/Arkhron.es.md) · [Русский](../LICENSES/Arkhron.ru.md) · [Deutsch](../LICENSES/Arkhron.de.md) · [Français](../LICENSES/Arkhron.fr.md) · [Italiano](../LICENSES/Arkhron.it.md)
