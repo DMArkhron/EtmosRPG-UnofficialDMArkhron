@@ -2,7 +2,7 @@
   "id": "etmos",
   "title": "ETMOS RPG",
   "description": "Sistema ETMOS para Foundry VTT V13 e V14 Stable (Build 367)",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "compatibility": {
     "minimum": "13",
     "verified": "14.367"
@@ -133,8 +133,16 @@
   ],
   "documentTypes": {
     "Actor": {
-      "personagem": {},
-      "criatura": {}
+      "personagem": {
+        "htmlFields": [
+          "anotacoes"
+        ]
+      },
+      "criatura": {
+        "htmlFields": [
+          "anotacoes"
+        ]
+      }
     },
     "Item": {
       "particula": {},
@@ -210,5 +218,5 @@
     }
   ],
   "manifest": "https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/releases/latest/download/system.json",
-  "download": "https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/releases/download/v1.2.0/etmos.zip"
+  "download": "https://github.com/DMArkhron/EtmosRPG-UnofficialDMArkhron/releases/download/v1.2.1/etmos.zip"
 }

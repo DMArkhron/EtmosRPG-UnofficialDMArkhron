@@ -30,8 +30,8 @@ try {
   const newNames=await page.locator('[name]').evaluateAll(nodes=>nodes.map(n=>n.name).filter(Boolean).sort());
   assert.equal(new Set(newNames).size,newNames.length,'No duplicate form fields');
   await page.evaluate(({actor})=>{
-    window.Actor=class{};window.Item=class{}; window.Hooks={on(){},once(){}};
-    const Base=class{_onRender(){} };window.foundry={applications:{api:{ApplicationV2:Base,HandlebarsApplicationMixin:base=>base},sheets:{ActorSheetV2:Base,ItemSheetV2:Base}},utils:{}};
+    window.CONFIG={Actor:{dataModels:{}},Item:{dataModels:{}}};window.Actor=class{};window.Item=class{}; window.Hooks={on(){},once(){}};
+    const Base=class{_onRender(){} };window.foundry={abstract:{TypeDataModel:class{}},data:{fields:{}},applications:{api:{ApplicationV2:Base,HandlebarsApplicationMixin:base=>base},sheets:{ActorSheetV2:Base,ItemSheetV2:Base}},utils:{}};
     window.previewActor=actor;
   },{actor:{system:actor.system}});
   await page.evaluate(async()=>{

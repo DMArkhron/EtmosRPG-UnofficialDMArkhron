@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {dataMock} from './foundry-data-mock.mjs';
 
 const root = fileURLToPath(new URL('../EtmosRPG-UnofficialDMArkhron/', import.meta.url));
 class MockApplication {
@@ -13,8 +14,8 @@ const hooks = new Map();
 globalThis.Hooks = {once:(event, fn)=>hooks.set(event,fn),on:()=>{}};
 globalThis.Actor = class {};
 globalThis.Item = class {};
-globalThis.CONFIG = {Actor:{},Item:{}};
-globalThis.foundry = {applications:{api:{ApplicationV2:MockApplication,HandlebarsApplicationMixin:Base=>Base},sheets:{ActorSheetV2:MockApplication,ItemSheetV2:MockApplication},apps:{DocumentSheetConfig:{registerSheet:(...args)=>registered.push(args)}}},documents:{Actor:globalThis.Actor,Item:globalThis.Item},utils:{deepClone:structuredClone,escapeHTML:value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}};
+globalThis.CONFIG = {Actor:{dataModels:{}},Item:{dataModels:{}}};
+globalThis.foundry = {...dataMock,applications:{api:{ApplicationV2:MockApplication,HandlebarsApplicationMixin:Base=>Base},sheets:{ActorSheetV2:MockApplication,ItemSheetV2:MockApplication},apps:{DocumentSheetConfig:{registerSheet:(...args)=>registered.push(args)}}},documents:{Actor:globalThis.Actor,Item:globalThis.Item},utils:{deepClone:structuredClone,escapeHTML:value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}};
 globalThis.fetch = async () => ({ok:true,json:async()=>JSON.parse(await fs.readFile(path.join(root,'glossary.json'),'utf8'))});
 const {EtmosArcanaSheet, EtmosConjuration} = await import('../EtmosRPG-UnofficialDMArkhron/module/etmos.mjs');
 const {glyph:glyphOf} = await import('../EtmosRPG-UnofficialDMArkhron/module/glyphs.mjs');
@@ -32,7 +33,9 @@ assert.deepEqual(EtmosArcanaSheet.PARTS.body.scrollable,[''],'Scroll position su
 assert.ok(EtmosArcanaSheet.TABS.includes('notas'));
 await assert.rejects(fs.access(path.join(root,'templates/actor.hbs')),'Classic template removed');
 
-const base = JSON.parse(await fs.readFile(path.join(root,'template.json'),'utf8')).Actor.templates.base;
+assert.deepEqual(Object.keys(CONFIG.Actor.dataModels),['personagem','criatura'],'Actor data models are registered');
+assert.deepEqual(Object.keys(CONFIG.Item.dataModels),['particula','habilidade','equipamento','origem'],'Item data models are registered');
+const base = new CONFIG.Actor.dataModels.personagem().toObject();
 const actor = {name:'Aurora Valen',img:'systems/etmos/assets/arcana-alma.svg',system:structuredClone(base),items:[],async update(changes){for(const [key,value] of Object.entries(changes)){let data=this;const segments=key.split('.');for(const segment of segments.slice(0,-1))data=data[segment];data[segments.at(-1)]=value;}}};
 actor.system.atributos={corpo:3,mente:4,alma:2};actor.system.nivel=3;actor.system.idade=21;actor.system.empenho=3;actor.system.estresse.value=4;actor.system.estresse.max=6;actor.system.ferimentos.value=2;actor.system.ferimentos.max=5;
 actor.system.marcos.fisico.marcos=3;actor.system.marcos.mental.marcos=5;actor.system.marcos.emocional.marcos=1;

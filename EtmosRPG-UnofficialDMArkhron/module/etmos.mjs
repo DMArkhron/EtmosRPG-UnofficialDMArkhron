@@ -3,6 +3,7 @@ import {canCreateEtmosCharacter, mountEtmosGeneratorButton} from './generator-ac
 import {SKILL_TYPES, ORIGIN_WORLDS, skillKind, choicesWith} from './data-choices.mjs';
 import {generatorGrant, generatorSpecializations, updateGeneratorBenefits} from './generator-benefits.mjs';
 import {glyph, sheetGlyph, floatingGlyphs, phraseGlyphs, GLYPH_PARTIAL} from './glyphs.mjs';
+import {ACTOR_MODELS, ITEM_MODELS, preparedSystem} from './data-models.mjs';
 
 const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
   .then(response => response.ok ? response.json() : {})
@@ -49,7 +50,7 @@ class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.she
   async _prepareContext(options){
     const context=await super._prepareContext(options);
     const item=this.document;
-    const system=foundry.utils.deepClone(item.system.toObject?.() ?? item.system);
+    const system=preparedSystem(item);
     context.item=item;context.system=system;context.editable=this.isEditable;
     context.particle=item.type==='particula';context.skill=item.type==='habilidade';context.origin=item.type==='origem';context.equipment=item.type==='equipamento';
     context.kind=ETMOS_ITEM_TITLES[item.type] || 'Item';
@@ -122,7 +123,7 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.actor = this.document;
-    const system = foundry.utils.deepClone(this.document.system.toObject?.() ?? this.document.system);
+    const system = preparedSystem(this.document);
     system.estresse.max = resourceLimit(system.estresse, 4 + Number(system.atributos.alma || 0) + (originBonus(this.document, 'Espírito Forte') ? 2 : 0));
     system.ferimentos.max = resourceLimit(system.ferimentos, 4 + Math.floor(Number(system.atributos.corpo || 0) / 2) + (originBonus(this.document, 'Atleta') ? 1 : 0));
     for (const resource of [system.estresse, system.ferimentos]) { resource.isAuto = resource.mode !== "manual"; resource.isManual = resource.mode === "manual"; }
@@ -900,6 +901,8 @@ Hooks.on('renderChatMessageHTML', (message, html) => bindChatParticles(message, 
 Hooks.once('init', () => {
   CONFIG.Item.documentClass = EtmosItem;
   CONFIG.Actor.documentClass = EtmosActor;
+  Object.assign(CONFIG.Actor.dataModels, ACTOR_MODELS);
+  Object.assign(CONFIG.Item.dataModels, ITEM_MODELS);
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor, 'etmos', EtmosArcanaSheet, {types:['personagem','criatura'], makeDefault:true, label:'Ficha ETMOS · Arcana'});
   Handlebars.registerPartial('etmosGlyph', GLYPH_PARTIAL);
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Item, 'etmos', EtmosItemSheet, {types:['particula','habilidade','origem','equipamento'], makeDefault:true, label:'Item ETMOS'});
