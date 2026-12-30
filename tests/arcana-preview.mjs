@@ -49,9 +49,24 @@ try {
   await page.locator('[data-tab="marcos"]').click();assert.equal(await page.locator('.arcana-milestone:visible').count(),3);await page.screenshot({path:path.join(output,'arcana-marcos.png')});
   await page.locator('[data-tab="conceito"]').click();assert.equal(await page.locator('.arcana-concept-grid textarea:visible').count(),6);
   await page.locator('[data-tab="inventario"]').click();assert.equal(await page.locator('.arcana-inventory-item:visible').count(),2);assert.equal(await page.locator('.arcana-inventory-item.is-totem .arcana-totem-token').count(),2);await page.screenshot({path:path.join(output,'arcana-inventario.png')});
+  // Exportar em PDF: gera o arquivo no navegador com a jsPDF do sistema e confere o conteúdo
+  const {pdfData}=await import(path.join(root,'module/sheet-pdf.mjs'));
+  const sheetData=pdfData(context,{name:context.actor.name,img:context.actor.img,type:'personagem'});
+  sheetData.concept[0].text='Lealdade à turma da Academia acima de tudo.';sheetData.concept[5].text='Cresceu às margens do Paranoá, aprendiz de um ferreiro que falava com o fogo.';
+  sheetData.notes='Pistas\nO farol do Lago apaga toda quinta-feira.\n• Falar com Jaci sobre o Totem.\n• Lume sabe ler o atlas estelar.';
+  sheetData.milestones[0].notes='Sobreviveu à travessia do Cerrado em chamas.';
+  const pdfBase64=await page.evaluate(async data=>{
+    await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/systems/etmos/lib/jspdf/jspdf.umd.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});
+    const {renderSheetPDF,imageToPNG}=await import('/systems/etmos/module/sheet-pdf.mjs');
+    const loadImage=(src,options)=>imageToPNG(src&&src.startsWith('systems/')?'/'+src:src,options);
+    const doc=await renderSheetPDF(data,{jsPDF:window.jspdf.jsPDF,loadImage,systemVersion:'1.3.0'});
+    return {pages:doc.getNumberOfPages(),data:doc.output('datauristring').split(',')[1]};
+  },sheetData);
+  assert.ok(pdfBase64.pages>=1,'PDF has pages');
+  await fs.writeFile(path.join(output,'ficha.pdf'),Buffer.from(pdfBase64.data,'base64'));
   await page.locator('[data-tab="notas"]').click();assert.equal(await page.locator('[data-etmos-panel="notas"]').isVisible(),true);assert.equal(await page.locator('prose-mirror[name="system.anotacoes"]').count(),1);await page.screenshot({path:path.join(output,'arcana-notas.png')});
   assert.ok(await page.locator('.arcana-attribute .arcana-sigil-glyph').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).maskImage.includes('particulas/'))),'Attribute glyphs load from assets/particulas');
   await page.locator('[data-tab="ficha"]').click();await page.setViewportSize({width:500,height:850});await page.screenshot({path:path.join(output,'arcana-compacta.png')});
   assert.ok(await page.locator('.arcana').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal overflow at 500px');
-  assert.deepEqual(errors,[]);console.log('PASS — Handlebars render, normalized search, tabs, glyphs, inventory, notes tab, compact layout, screenshots');
+  assert.deepEqual(errors,[]);console.log('PASS — Handlebars render, normalized search, tabs, glyphs, inventory, notes tab, PDF export, compact layout, screenshots');
 }finally{await browser.close();}

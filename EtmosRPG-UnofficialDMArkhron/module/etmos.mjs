@@ -4,6 +4,8 @@ import {SKILL_TYPES, ORIGIN_WORLDS, skillKind, choicesWith} from './data-choices
 import {generatorGrant, generatorSpecializations, updateGeneratorBenefits} from './generator-benefits.mjs';
 import {glyph, sheetGlyph, floatingGlyphs, phraseGlyphs, GLYPH_PARTIAL} from './glyphs.mjs';
 import {ACTOR_MODELS, ITEM_MODELS, preparedSystem} from './data-models.mjs';
+import {actorExportData, exportFileName, prepareImport, applyImport, downloadFile, pickJsonFile} from './sheet-transfer.mjs';
+import {pdfData, loadJsPDF, renderSheetPDF} from './sheet-pdf.mjs';
 
 const ETMOS_GLOSSARY = await fetch('systems/etmos/glossary.json')
   .then(response => response.ok ? response.json() : {})
@@ -96,7 +98,12 @@ class EtmosItemSheet extends HandlebarsApplicationMixin(foundry.applications.she
  */
 class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    tag: 'form', classes: ['etmos-sheet', 'etmos-arcana-window'], position: {width: 880, height: 850}, window: {resizable: true},
+    tag: 'form', classes: ['etmos-sheet', 'etmos-arcana-window'], position: {width: 880, height: 850},
+    window: {resizable: true, controls: [
+      {action: 'exportJSON', icon: 'fa-solid fa-file-code', label: 'Exportar ficha (.json)', ownership: 'OBSERVER'},
+      {action: 'exportPDF', icon: 'fa-solid fa-file-pdf', label: 'Exportar ficha (PDF)', ownership: 'OBSERVER'},
+      {action: 'importJSON', icon: 'fa-solid fa-file-import', label: 'Importar ficha (.json)', ownership: 'OWNER'}
+    ]},
     form: {handler: EtmosArcanaSheet.submit, submitOnChange: true},
     dragDrop: [{dragSelector: null, dropSelector: '.etmos'}],
     actions: {
@@ -107,7 +114,8 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       levelUp: EtmosArcanaSheet.levelUp, toggleMilestone: EtmosArcanaSheet.toggleMilestone, claimBonus: EtmosArcanaSheet.claimBonus,
       arcanaResource: EtmosArcanaSheet.adjustResource,
       createInventoryItem: EtmosArcanaSheet.createInventoryItem, inventoryQuantity: EtmosArcanaSheet.inventoryQuantity,
-      shareInventoryItem: EtmosArcanaSheet.shareInventoryItem, useTotem: EtmosArcanaSheet.useTotem
+      shareInventoryItem: EtmosArcanaSheet.shareInventoryItem, useTotem: EtmosArcanaSheet.useTotem,
+      exportJSON: EtmosArcanaSheet.exportJSON, exportPDF: EtmosArcanaSheet.exportPDF, importJSON: EtmosArcanaSheet.importJSON
     }
   };
   /** scrollable: mantém a posição de rolagem quando a ficha é redesenhada após salvar. */
@@ -390,6 +398,60 @@ class EtmosArcanaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (max > 0 && value <= 0) { ui.notifications.warn(`${item.name} não tem usos restantes.`); return; }
     if (max > 0) await item.update({'system.usos.value': value - 1});
     await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor: this.document}), content: inventoryChatCard(item, {used: true, remaining: max > 0 ? value - 1 : null, max})});
+  }
+
+  /** Exporta a ficha (dados e itens) em .json. */
+  static exportJSON() {
+    const data = actorExportData(this.document, game.system?.version ?? '');
+    downloadFile(JSON.stringify(data, null, 2), 'application/json', exportFileName(this.document.name, 'json'));
+  }
+
+  /** Exporta a ficha em PDF (A4), gerado no navegador. */
+  static async exportPDF() {
+    const notice = ui.notifications.info('Gerando o PDF da ficha...', {permanent: true});
+    try {
+      const jsPDF = await loadJsPDF();
+      const context = await this._prepareContext({});
+      const doc = await renderSheetPDF(pdfData(context, this.document), {jsPDF, systemVersion: game.system?.version ?? ''});
+      downloadFile(doc.output('blob'), 'application/pdf', exportFileName(this.document.name, 'pdf'));
+    } catch (error) {
+      console.error('ETMOS | PDF', error);
+      ui.notifications.error(`Não foi possível gerar o PDF: ${error.message}`);
+    } finally {
+      if (notice?.remove) notice.remove(); else ui.notifications.remove?.(notice);
+    }
+  }
+
+  /** Importa uma ficha .json, substituindo os dados e os itens desta ficha (mantém dono e permissões). */
+  static async importJSON() {
+    if (!this.isEditable) return;
+    const text = await pickJsonFile();
+    if (text === null) return;
+    const prepared = prepareImport(text, this.document);
+    if (!prepared.ok) { ui.notifications.error(prepared.error); return; }
+    const safe = value => foundry.utils.escapeHTML(String(value ?? ''));
+    const {summary} = prepared;
+    const choice = await foundry.applications.api.DialogV2.wait({
+      window: {title: 'Importar ficha', icon: 'fa-solid fa-file-import'},
+      content: `<p>Importar <strong>${safe(summary.name)}</strong> para esta ficha?</p>
+        <p>Vêm no arquivo: ${summary.particles} partículas, ${summary.skills} habilidades, ${summary.origins} características de Origem e ${summary.inventory} itens de inventário.${summary.version ? ` Exportado na versão ${safe(summary.version)}.` : ''}</p>
+        <p><strong>Os dados e os itens atuais de ${safe(this.document.name)} serão substituídos.</strong> O dono e as permissões da ficha continuam os mesmos.</p>`,
+      buttons: [
+        {action: 'backup', label: 'Baixar cópia da atual e importar', icon: 'fa-solid fa-download', default: true},
+        {action: 'import', label: 'Importar', icon: 'fa-solid fa-file-import'},
+        {action: 'cancel', label: 'Cancelar', icon: 'fa-solid fa-xmark'}
+      ],
+      rejectClose: false
+    });
+    if (choice !== 'backup' && choice !== 'import') return;
+    if (choice === 'backup') EtmosArcanaSheet.exportJSON.call(this);
+    try {
+      await applyImport(this.document, prepared);
+      ui.notifications.info(`Ficha de ${summary.name} importada.`);
+    } catch (error) {
+      console.error('ETMOS | Importação', error);
+      ui.notifications.error(`A importação falhou: ${error.message}`);
+    }
   }
 
   static adjustResource(event, button) {

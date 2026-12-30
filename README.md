@@ -13,6 +13,7 @@ Crie personagens com as escolhas iniciais reunidas em uma janela, arraste partí
 - 🎨 **Ficha Arcana** — Ficha única de personagem com os glifos das Partículas de ETMOS (Phys, Imu e Ani nos atributos, glifos ao lado de cada partícula do grimório e partículas flutuando no cabeçalho), retrato ampliado, recursos interativos, pesquisa de partículas e anéis de crescimento.
 - 🎒 **Aba Inventário** — Itens criados pelos próprios jogadores para a interpretação, com quantidade, e **Totens de Etmos**: a frase mágica gravada aparece com os glifos das partículas, com usos opcionais e um botão Usar que envia o Totem ao chat.
 - 📝 **Aba Notas** — Diário pessoal do personagem com o editor formatado do Foundry e links arrastados de diários, atores e itens.
+- 📤 **Exportar e importar a ficha** — Botões JSON, PDF e Importar no cabeçalho da ficha (e no menu ⋮ da janela). O .json leva a ficha completa com itens; o PDF (A4) traz atributos, recursos, grimório com glifos, habilidades, inventário, conceito, marcos e notas, gerado no próprio Foundry. A importação de um .json substitui os dados e itens da ficha, mantendo dono e permissões, e oferece baixar uma cópia da ficha atual antes.
 - 🧭 **Gerador de personagens** — Distribuição de atributos e escolhas iniciais de partículas, características de Origem e Habilidades.
 - 📚 **Compêndios organizados** — Funções, Objetos, Características, Complementos por nível, Origens e Habilidades Práticas e Teóricas. Clique para ler a descrição ou arraste o item para a ficha.
 - ✨ **Construtor de Frases Mágicas** — Selecione uma Função, um Objeto e as demais partículas conhecidas; descreva a intenção e envie a frase ao chat. A Complexidade do efeito é definida pela mesa.
@@ -26,7 +27,7 @@ Crie personagens com as escolhas iniciais reunidas em uma janela, arraste partí
 | **Requisito** | **Versão** |
 | --- | --- |
 | Foundry VTT | V13 ou V14 Stable, com alvo no Build 367 |
-| ETMOS para Foundry | 1.2.1 |
+| ETMOS para Foundry | 1.3.0 |
 | Material de referência | ETMOS RPG, de Rafa Reis e Editora Balde Galático |
 
 O pacote funciona como **sistema de jogo próprio** do Foundry e não exige outro sistema instalado. A estrutura foi validada por testes isolados; o funcionamento completo ainda precisa ser confirmado em uma instalação real das duas versões.

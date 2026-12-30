@@ -13,6 +13,7 @@ Create characters with their starting choices gathered in one window, drag parti
 - 🎨 **Arcana sheet** — A single character sheet featuring the ETMOS Particle glyphs (Phys, Imu and Ani on the attributes, a glyph beside each grimoire particle and particles drifting in the header), an enlarged portrait, interactive resource markers, particle search, and growth rings.
 - 🎒 **Inventory tab** — Player-created roleplay items with quantities, and **ETMOS Totems**: the engraved magic phrase is shown with the particle glyphs, with optional uses and a Use button that posts the Totem to chat.
 - 📝 **Notes tab** — A personal journal with Foundry's rich-text editor and links dragged from journals, actors and items.
+- 📤 **Export and import the sheet** — JSON, PDF and Import buttons in the sheet header (and the window's ⋮ menu). The .json carries the full sheet with items; the A4 PDF shows attributes, resources, the grimoire with glyphs, skills, inventory, concept, milestones and notes, generated inside Foundry. Importing a .json replaces the sheet's data and items while keeping its owner and permissions, and offers to download a copy of the current sheet first.
 - 🧭 **Character generator** — Attribute allocation and starting choices for particles, Origin traits, and Abilities.
 - 📚 **Organized compendiums** — Functions, Objects, Characteristics, Complements by level, Origins, and Practical and Theoretical Abilities. Click an item to read its description or drag it onto a sheet.
 - ✨ **Magical Phrase builder** — Select a Function, an Object, and other known particles; describe your intent and send the phrase to chat. The effect’s Complexity is determined by the table.
@@ -26,7 +27,7 @@ Create characters with their starting choices gathered in one window, drag parti
 | **Requirement** | **Version** |
 | --- | --- |
 | Foundry VTT | V13 or V14 Stable, targeting Build 367 |
-| ETMOS for Foundry | 1.2.1 |
+| ETMOS for Foundry | 1.3.0 |
 | Reference material | ETMOS RPG, by Rafa Reis and Editora Balde Galático |
 
 This package is a **standalone Foundry game system** and does not require another system to be installed. Its structure has been validated through isolated tests; full functionality still needs to be confirmed in actual installations of both Foundry versions.

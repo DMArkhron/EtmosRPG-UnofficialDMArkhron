@@ -12,6 +12,11 @@
     </div>
     <div class="arcana-identity">
       <div class="arcana-eyebrow"><span>ETMOS</span><span class="arcana-diamond"></span><span>FICHA ARCANA</span></div>
+      <div class="arcana-toolbar" role="toolbar" aria-label="Exportar e importar a ficha">
+        <button type="button" data-action="exportJSON" title="Exportar ficha (.json)" aria-label="Exportar ficha em .json"><i class="fa-solid fa-file-code" aria-hidden="true"></i><span>JSON</span></button>
+        <button type="button" data-action="exportPDF" title="Exportar ficha (PDF)" aria-label="Exportar ficha em PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
+        {{#if editable}}<button type="button" data-action="importJSON" title="Importar ficha (.json) — substitui os dados desta ficha" aria-label="Importar ficha de um arquivo .json"><i class="fa-solid fa-file-import" aria-hidden="true"></i><span>Importar</span></button>{{/if}}
+      </div>
       <label class="arcana-name"><span>Nome do personagem</span><input name="name" type="text" value="{{actor.name}}" placeholder="Nome do personagem"/></label>
       <div class="arcana-identity-data">
         <label class="arcana-meta"><span>Idade</span><input name="system.idade" type="number" min="0" value="{{system.idade}}"/></label>

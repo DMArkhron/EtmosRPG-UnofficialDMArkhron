@@ -30,6 +30,8 @@ assert.deepEqual(actorSheets[0][3].types,['personagem','criatura']);
 assert.ok(partials.etmosGlyph,'Glyph partial is registered');
 for(const action of ['roll','cast','remove','editItem','levelUp','toggleMilestone','claimBonus','arcanaResource','switchEtmosTab']) assert.equal(typeof EtmosArcanaSheet.DEFAULT_OPTIONS.actions[action],'function',action);
 assert.deepEqual(EtmosArcanaSheet.PARTS.body.scrollable,[''],'Scroll position survives re-render');
+for(const action of ['exportJSON','exportPDF','importJSON']) assert.equal(typeof EtmosArcanaSheet.DEFAULT_OPTIONS.actions[action],'function',action);
+assert.deepEqual(EtmosArcanaSheet.DEFAULT_OPTIONS.window.controls.map(c=>[c.action,c.ownership]),[['exportJSON','OBSERVER'],['exportPDF','OBSERVER'],['importJSON','OWNER']],'Header menu: export for viewers, import only for owners');
 assert.ok(EtmosArcanaSheet.TABS.includes('notas'));
 await assert.rejects(fs.access(path.join(root,'templates/actor.hbs')),'Classic template removed');
 
